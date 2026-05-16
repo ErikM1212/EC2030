@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EC2030 — Intermediate Management Accounting Study Notes</title>
+<style>
+  :root {
+    --bg: #f9f8f5;
+    --surface: #ffffff;
+    --surface2: #f2f1ee;
+    --border: #e0ddd6;
+    --text: #1a1916;
+    --muted: #6b6860;
+    --accent: #2563eb;
+    --accent-bg: #eff6ff;
+    --accent-border: #93c5fd;
+    --green: #16a34a;
+    --green-bg: #f0fdf4;
+    --green-border: #86efac;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --amber-border: #fcd34d;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --red-border: #fca5a5;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --purple-border: #c4b5fd;
+    --formula-bg: #0f172a;
+    --formula-text: #e2e8f0;
+    --formula-accent: #38bdf8;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.6; }
+
+  /* HEADER */
+  .site-header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 2rem; position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; height: 56px; }
+  .site-header h1 { font-size: 15px; font-weight: 600; color: var(--text); }
+  .site-header .exam-badge { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); border-radius: 20px; font-size: 12px; font-weight: 600; padding: 3px 10px; }
+  .formula-sheet-btn { background: var(--formula-bg); color: var(--formula-text); border: none; border-radius: var(--radius-sm); padding: 7px 14px; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .formula-sheet-btn:hover { background: #1e293b; }
+
+  /* NAV TABS */
+  .tab-bar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 2rem; display: flex; gap: 0; overflow-x: auto; }
+  .tab-bar::-webkit-scrollbar { height: 0; }
+  .tab-btn { background: none; border: none; border-bottom: 2px solid transparent; padding: 14px 16px; font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer; white-space: nowrap; transition: all .15s; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* MAIN LAYOUT */
+  .main { max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* SECTION HEADERS */
+  .section-title { font-size: 22px; font-weight: 700; margin-bottom: 0.25rem; }
+  .section-sub { font-size: 14px; color: var(--muted); margin-bottom: 1.75rem; }
+  .topic-header { display: flex; align-items: center; gap: 10px; margin: 2rem 0 0.75rem; }
+  .topic-header h2 { font-size: 17px; font-weight: 600; }
+  .topic-num { background: var(--text); color: white; border-radius: 50%; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+  .divider { height: 1px; background: var(--border); margin: 2rem 0; }
+
+  /* CARDS */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+  .card h3 { font-size: 15px; font-weight: 600; margin-bottom: 0.75rem; }
+  .card p { color: var(--muted); font-size: 14px; margin-bottom: 0.5rem; }
+  .card ul, .card ol { padding-left: 1.25rem; }
+  .card li { font-size: 14px; color: var(--muted); margin-bottom: 4px; line-height: 1.6; }
+  .card li strong { color: var(--text); font-weight: 600; }
+
+  /* INLINE FORMULA BLOCK */
+  .formula { background: var(--formula-bg); border-radius: var(--radius-sm); padding: 1rem 1.25rem; margin: 0.75rem 0; }
+  .formula .f-label { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--formula-accent); font-weight: 600; margin-bottom: 6px; font-family: -apple-system, sans-serif; }
+  .formula .f-eq { font-family: 'Courier New', monospace; font-size: 14px; color: var(--formula-text); line-height: 1.8; }
+  .formula .f-note { font-size: 12px; color: #94a3b8; margin-top: 4px; font-family: -apple-system, sans-serif; }
+
+  /* MEMORY BOX */
+  .memory { background: var(--green-bg); border-left: 3px solid var(--green); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 0.65rem 1rem; margin: 0.75rem 0; }
+  .memory .m-label { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--green); font-weight: 700; margin-bottom: 3px; }
+  .memory p { color: #166534; font-size: 13px; margin: 0; }
+
+  /* WARNING BOX */
+  .callout-warn { background: var(--amber-bg); border-left: 3px solid var(--amber); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 0.65rem 1rem; margin: 0.75rem 0; }
+  .callout-warn .cw-label { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--amber); font-weight: 700; margin-bottom: 3px; }
+  .callout-warn p { color: #78350f; font-size: 13px; margin: 0; }
+
+  /* EXAM TIP BOX */
+  .exam-tip { background: var(--red-bg); border: 1px solid var(--red-border); border-radius: var(--radius-sm); padding: 0.75rem 1rem; margin: 0.75rem 0; }
+  .exam-tip .et-label { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--red); font-weight: 700; margin-bottom: 3px; }
+  .exam-tip p { color: #991b1b; font-size: 13px; margin: 0; }
+
+  /* GRID */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0.75rem 0; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 0.75rem 0; }
+  @media (max-width: 600px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+  .mini { background: var(--surface2); border-radius: var(--radius-sm); padding: 0.75rem 1rem; font-size: 13px; line-height: 1.6; }
+  .mini strong { display: block; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .mini span { color: var(--muted); }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 0.75rem 0; }
+  th { background: var(--surface2); font-weight: 600; text-align: left; padding: 8px 12px; border: 1px solid var(--border); color: var(--text); font-size: 12px; }
+  td { padding: 7px 12px; border: 1px solid var(--border); color: var(--muted); vertical-align: top; }
+  td strong { color: var(--text); }
+  .fav { color: #15803d; font-weight: 600; }
+  .adv { color: #dc2626; font-weight: 600; }
+
+  /* STEPS */
+  .steps { margin: 0.75rem 0; }
+  .step { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+  .step-n { min-width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: white; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .step-body { font-size: 14px; color: var(--muted); line-height: 1.6; }
+  .step-body strong { color: var(--text); }
+
+  /* BADGES */
+  .badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 600; }
+  .b-blue { background: var(--accent-bg); color: var(--accent); }
+  .b-green { background: var(--green-bg); color: var(--green); }
+  .b-red { background: var(--red-bg); color: var(--red); }
+  .b-amber { background: var(--amber-bg); color: var(--amber); }
+  .b-purple { background: var(--purple-bg); color: var(--purple); }
+
+  /* EXAM INFO PAGE */
+  .exam-hero { background: var(--red-bg); border: 1px solid var(--red-border); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.5rem; }
+  .exam-hero h2 { font-size: 20px; font-weight: 700; color: var(--red); margin-bottom: 0.5rem; }
+  .exam-hero p { color: #991b1b; font-size: 15px; margin-bottom: 0; }
+  .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 1.5rem; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; text-align: center; }
+  .stat .val { font-size: 26px; font-weight: 700; color: var(--text); }
+  .stat .lbl { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  /* FORMULA SHEET OVERLAY */
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; overflow-y: auto; padding: 2rem 1rem; }
+  .overlay.open { display: block; }
+  .overlay-inner { background: var(--formula-bg); border-radius: var(--radius); max-width: 720px; margin: 0 auto; padding: 2rem; position: relative; }
+  .overlay-close { position: absolute; top: 1rem; right: 1rem; background: #1e293b; border: none; color: #94a3b8; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .overlay-close:hover { background: #334155; color: white; }
+  .overlay h2 { color: white; font-size: 18px; font-weight: 700; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #1e293b; }
+  .fs-group { margin-bottom: 1.5rem; }
+  .fs-group h3 { color: var(--formula-accent); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; margin-bottom: 0.75rem; }
+  .fs-formula { border: 1px solid #1e293b; border-radius: var(--radius-sm); padding: 0.75rem 1rem; margin-bottom: 8px; }
+  .fs-formula .name { color: #94a3b8; font-size: 11px; margin-bottom: 4px; }
+  .fs-formula .eq { color: white; font-family: 'Courier New', monospace; font-size: 13px; line-height: 1.7; }
+
+  /* DROPDOWN (collapsible) */
+  .collapsible { border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 0.75rem; overflow: hidden; }
+  .coll-header { background: var(--surface2); padding: 0.9rem 1.25rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; user-select: none; }
+  .coll-header:hover { background: #eae9e4; }
+  .coll-arrow { transition: transform .2s; font-size: 12px; color: var(--muted); }
+  .coll-body { display: none; padding: 1.25rem 1.5rem; background: var(--surface); }
+  .collapsible.open .coll-arrow { transform: rotate(180deg); }
+  .collapsible.open .coll-body { display: block; }
+</style>
+</head>
+<body>
+
+<!-- FORMULA SHEET OVERLAY -->
+<div class="overlay" id="formulaOverlay">
+  <div class="overlay-inner">
+    <button class="overlay-close" onclick="document.getElementById('formulaOverlay').classList.remove('open')">✕</button>
+    <h2>📐 Formula Quick Reference — All Topics</h2>
+
+    <div class="fs-group">
+      <h3>Full Costing (W1)</h3>
+      <div class="fs-formula"><div class="name">Overhead Absorption Rate (OAR)</div><div class="eq">OAR = Total Overhead ÷ Budgeted Activity (e.g. labour hours or machine hours)
+Applied to each unit: Unit OH cost = OAR × hours per unit</div></div>
+    </div>
+
+    <div class="fs-group">
+      <h3>CVP &amp; Contribution Analysis</h3>
+      <div class="fs-formula"><div class="name">Contribution per unit</div><div class="eq">Selling Price − Variable Cost per Unit</div></div>
+      <div class="fs-formula"><div class="name">Contribution Margin %</div><div class="eq">Contribution per Unit ÷ Selling Price × 100</div></div>
+      <div class="fs-formula"><div class="name">BEP (units)</div><div class="eq">Fixed Costs ÷ Contribution per Unit</div></div>
+      <div class="fs-formula"><div class="name">BEP (revenue £)</div><div class="eq">Fixed Costs ÷ Contribution Margin %</div></div>
+      <div class="fs-formula"><div class="name">Margin of Safety (%)</div><div class="eq">(Budgeted Sales − BEP Sales) ÷ Budgeted Sales × 100</div></div>
+    </div>
+
+    <div class="fs-group">
+      <h3>Variance Analysis</h3>
+      <div class="fs-formula"><div class="name">Sales Margin Volume Variance</div><div class="eq">(Actual Volume − Budgeted Volume) × Standard Margin</div></div>
+      <div class="fs-formula"><div class="name">Sales Margin Price Variance</div><div class="eq">(Actual SP − Standard SP) × Actual Volume</div></div>
+      <div class="fs-formula"><div class="name">Material Usage Variance</div><div class="eq">(Standard Qty − Actual Qty) × Standard Price</div></div>
+      <div class="fs-formula"><div class="name">Material Price Variance</div><div class="eq">(Standard Price − Actual Price) × Actual Qty</div></div>
+      <div class="fs-formula"><div class="name">Labour Efficiency Variance</div><div class="eq">(Standard Hours − Actual Hours) × Standard Rate</div></div>
+      <div class="fs-formula"><div class="name">Labour Rate Variance ⚠</div><div class="eq">(Actual Rate − Standard Rate) × Actual Hours  ← note: Actual − Standard (reversed!)</div></div>
+      <div class="fs-formula"><div class="name">Variable OH Expenditure Variance</div><div class="eq">Budgeted Flexed VO − Actual VO</div></div>
+      <div class="fs-formula"><div class="name">Variable OH Efficiency Variance</div><div class="eq">(Standard Hours − Actual Hours) × Standard Rate</div></div>
+      <div class="fs-formula"><div class="name">Fixed Overhead Variance</div><div class="eq">Budgeted Fixed OH − Actual Fixed OH</div></div>
+      <div class="fs-formula"><div class="name">Mix Variance (materials)</div><div class="eq">(Std mix proportion × Actual total qty − Actual qty per material) × Std Price</div></div>
+      <div class="fs-formula"><div class="name">Yield Variance (materials)</div><div class="eq">(Actual output − Standard output for actual input) × Std cost per unit output</div></div>
+      <div class="fs-formula"><div class="name">Relationship: Usage = Mix + Yield</div><div class="eq">Material Usage Variance = Mix Variance + Yield Variance</div></div>
+    </div>
+
+    <div class="fs-group">
+      <h3>Investment Appraisal</h3>
+      <div class="fs-formula"><div class="name">Profitability Index (capital rationing)</div><div class="eq">PI = PV of Future Cash Flows ÷ Initial Investment Outlay</div></div>
+      <div class="fs-formula"><div class="name">Fisher Equation (nominal ↔ real rate)</div><div class="eq">(1 + nominal rate) = (1 + real rate) × (1 + inflation rate)</div></div>
+      <div class="fs-formula"><div class="name">Real Cash Flow from Nominal</div><div class="eq">Real CF = Nominal CF ÷ (1 + inflation rate)^n</div></div>
+      <div class="fs-formula"><div class="name">CAPM — Cost of Equity</div><div class="eq">Ke = Rf + β × (Rm − Rf)</div></div>
+      <div class="fs-formula"><div class="name">WACC</div><div class="eq">WACC = (Ke × E/(D+E)) + (Kd × D/(D+E))</div></div>
+      <div class="fs-formula"><div class="name">Sensitivity of a Variable</div><div class="eq">Sensitivity % = NPV ÷ PV of that variable's cash flows × 100</div></div>
+    </div>
+
+    <div class="fs-group">
+      <h3>Divisional Performance (W2)</h3>
+      <div class="fs-formula"><div class="name">Return on Investment (ROI)</div><div class="eq">ROI = Profit ÷ Capital Employed × 100%   |   Accept if ROI &gt; target rate</div></div>
+      <div class="fs-formula"><div class="name">Residual Income (RI)</div><div class="eq">RI = Divisional Profit − (Capital Employed × Cost of Capital)   |   Accept if RI &gt; 0</div></div>
+      <div class="fs-formula"><div class="name">Minimum Transfer Price</div><div class="eq">Min TP = Marginal Cost + Opportunity Cost (foregone contribution if at capacity)</div></div>
+    </div>
+
+    <div class="fs-group">
+      <h3>Investment Appraisal (W6)</h3>
+      <div class="fs-formula"><div class="name">Payback Period</div><div class="eq">Payback = Year before full recovery + (Remaining balance ÷ Cash flow in recovery year)</div></div>
+      <div class="fs-formula"><div class="name">Expected Value</div><div class="eq">EV = Σ (Probability × Outcome)</div></div>
+      <div class="fs-formula"><div class="name">Standard Deviation</div><div class="eq">σ = √[Σ p × (x − EV)²]</div></div>
+      <div class="fs-formula"><div class="name">Coefficient of Variation</div><div class="eq">CV = Standard Deviation ÷ Expected Value</div></div>
+      <div class="fs-formula"><div class="name">Compounding</div><div class="eq">FV = PV × (1 + r)ⁿ</div></div>
+      <div class="fs-formula"><div class="name">Discounting (PV)</div><div class="eq">PV = FV ÷ (1 + r)ⁿ</div></div>
+      <div class="fs-formula"><div class="name">ARR</div><div class="eq">ARR = Average Annual Profit ÷ Average Investment × 100%   |   Average investment = (Outlay + Residual) ÷ 2</div></div>
+      <div class="fs-formula"><div class="name">NPV</div><div class="eq">NPV = Σ [CFₙ ÷ (1+r)ⁿ] − Initial Investment   |   Accept if NPV &gt; 0</div></div>
+      <div class="fs-formula"><div class="name">IRR — Interpolation</div><div class="eq">IRR = A + [C/(C−D)] × (B−A)   where A=low rate, B=high rate, C=NPV at A, D=NPV at B</div></div>
+    </div>
+
+    <div class="fs-group">
+      <h3>Strategic Cost Management (W9)</h3>
+      <div class="fs-formula"><div class="name">Target Cost</div><div class="eq">Target Cost = Target Price − Target Profit Margin</div></div>
+    </div>
+
+
+      <div class="fs-formula"><div class="name">General rule for MOST variances</div><div class="eq">Positive result = Favourable (F)   |   Negative result = Adverse (A)
+Standard is FIRST in formula → if actual beats standard, result is positive → F</div></div>
+      <div class="fs-formula"><div class="name">Exception: Labour Rate Variance</div><div class="eq">Formula is (Actual Rate − Standard Rate) × Actual Hours
+Positive result here = ADVERSE (paid more than standard)</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="site-header">
+  <h1>EC2030 — Intermediate Management Accounting</h1>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <span class="exam-badge">Exam: Mon 18 May 2026</span>
+    <button class="formula-sheet-btn" onclick="document.getElementById('formulaOverlay').classList.add('open')">
+      📐 All Formulas
+    </button>
+  </div>
+</header>
+
+<!-- TABS -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="showTab('exam')">🎯 Exam Info</button>
+  <button class="tab-btn" onclick="showTab('w1')">W1 — Foundations</button>
+  <button class="tab-btn" onclick="showTab('w2')">W2 — EC1018 Pt 2</button>
+  <button class="tab-btn" onclick="showTab('w3')">W3 — Budgeting</button>
+  <button class="tab-btn" onclick="showTab('w45')">W4–5 — Variances</button>
+  <button class="tab-btn" onclick="showTab('w6')">W6 — Risk &amp; Investment</button>
+  <button class="tab-btn" onclick="showTab('w7')">W7 — Further Investment</button>
+  <button class="tab-btn" onclick="showTab('w89')">W8–9 — Strategic</button>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+<!-- ==================== EXAM INFO ==================== -->
+<div id="exam" class="page active">
+  <div class="exam-hero">
+    <h2>📅 Monday 18 May 2026 — 10:00 to 12:30</h2>
+    <p>Closed book · No formula sheet · Calculator allowed · Show all workings</p>
+  </div>
+  <div class="stat-row">
+    <div class="stat"><div class="val">4</div><div class="lbl">Questions (all compulsory)</div></div>
+    <div class="stat"><div class="val">25</div><div class="lbl">Marks per question</div></div>
+    <div class="stat"><div class="val">50/50</div><div class="lbl">Calc vs discussion</div></div>
+    <div class="stat"><div class="val">W3–9</div><div class="lbl">Primary focus</div></div>
+  </div>
+
+  <div class="card">
+    <h3>How to score full marks</h3>
+    <ul>
+      <li>For calculation questions: show the <strong>full working</strong>, not just the final answer</li>
+      <li>For discussion questions: brief explanations in <strong>your own words</strong> — not memorised definitions</li>
+      <li>Clearly label which question and sub-question you are answering</li>
+      <li>You can answer questions in any order and jump between them</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Topics by week — exam weighting</h3>
+    <table>
+      <tr><th>Week</th><th>Topic</th><th>Textbook</th><th>Priority</th></tr>
+      <tr><td>3</td><td>Budgeting &amp; Control Systems</td><td>Drury ch.15–16</td><td><span class="badge b-red">High</span></td></tr>
+      <tr><td>4–5</td><td>Standard Costing &amp; Variances</td><td>Drury ch.17–18</td><td><span class="badge b-red">High</span></td></tr>
+      <tr><td>6</td><td>Risk &amp; Investment Appraisal</td><td>Drury ch.12–13</td><td><span class="badge b-red">High</span></td></tr>
+      <tr><td>7</td><td>Further Investment Appraisal</td><td>Drury ch.14</td><td><span class="badge b-red">High</span></td></tr>
+      <tr><td>8–9</td><td>Strategic Management Accounting</td><td>Drury ch.21–22</td><td><span class="badge b-red">High</span></td></tr>
+      <tr><td>1–2</td><td>EC1018 Review (Foundations)</td><td>Atrill &amp; McLaney ch.1–10</td><td><span class="badge b-amber">Background</span></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Critical things to memorise (no formula sheet!)</h3>
+    <div class="grid2">
+      <div>
+        <p style="font-size:13px;font-weight:600;margin-bottom:6px;">CVP &amp; Contribution</p>
+        <ul>
+          <li>Contribution = SP − VC per unit</li>
+          <li>BEP units = FC ÷ CPU</li>
+          <li>BEP revenue = FC ÷ CM%</li>
+          <li>Margin of safety = (Budget − BEP) ÷ Budget</li>
+        </ul>
+      </div>
+      <div>
+        <p style="font-size:13px;font-weight:600;margin-bottom:6px;">Variances</p>
+        <ul>
+          <li>8 core variance formulas</li>
+          <li>Mix = Yield + Mix sub-variances</li>
+          <li>Favourable vs Adverse signs</li>
+          <li>Planning vs Operating distinction</li>
+        </ul>
+      </div>
+      <div>
+        <p style="font-size:13px;font-weight:600;margin-bottom:6px;">Investment Appraisal</p>
+        <ul>
+          <li>PI = PV ÷ Investment (capital rationing)</li>
+          <li>CAPM: Ke = Rf + β(Rm − Rf)</li>
+          <li>Fisher: (1+n) = (1+r)(1+i)</li>
+          <li>Sensitivity = NPV ÷ PV of variable</li>
+        </ul>
+      </div>
+      <div>
+        <p style="font-size:13px;font-weight:600;margin-bottom:6px;">BSC Perspectives</p>
+        <ul>
+          <li>Financial — How do shareholders see us?</li>
+          <li>Customer — How do customers see us?</li>
+          <li>Internal process — What must we excel at?</li>
+          <li>Learning &amp; growth — Can we keep improving?</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== WEEK 1 ==================== -->
+<div id="w1" class="page">
+  <div class="section-title">Week 1 — EC1018 Revision</div>
+  <div class="section-sub">Foundations: Management accounting, relevant costing, CVP, marginal analysis, full costing</div>
+
+  <div class="topic-header"><div class="topic-num">1</div><h2>Introduction to Management Accounting</h2></div>
+  <div class="card">
+    <h3>Objectives of a firm</h3>
+    <p>The primary objective is to maximise shareholder wealth (long-run), but firms also balance obligations to other stakeholders.</p>
+    <h3 style="margin-top:0.85rem">Stakeholders of a firm</h3>
+    <p>Shareholders, employees, customers, suppliers, lenders, government, and the community — each with different interests that management must balance.</p>
+    <h3 style="margin-top:0.85rem">Strategic planning process</h3>
+    <p>Mission → Long-term objectives → Strategic plans (3–5 years) → Short-term budgets (1 year) → Monitor and control actual performance against plans. Management accounting supports every stage of this process.</p>
+    <h3 style="margin-top:0.85rem">Decisions made using management accounting</h3>
+    <ul>
+      <li>Pricing decisions</li>
+      <li>Make-or-buy decisions</li>
+      <li>Investment appraisal</li>
+      <li>Performance evaluation</li>
+      <li>Cost control and efficiency improvement</li>
+    </ul>
+    <div class="memory"><div class="m-label">Short version</div><p>MA supports: planning (budgets), decision-making (pricing, make-or-buy), and control (comparing actual vs standard). It's for internal managers, not external reporting.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">2</div><h2>Management vs Financial Accounting</h2></div>
+  <div class="card">
+    <div class="grid2">
+      <div class="mini"><strong>Management Accounting</strong><span>Internal use. No legal requirement. Forward-looking. Aids decisions, planning, control. Any format needed.</span></div>
+      <div class="mini"><strong>Financial Accounting</strong><span>External stakeholders. Legal requirement. Historical. Follows GAAP/IFRS. Standardised format.</span></div>
+    </div>
+    <div class="memory"><div class="m-label">Memory hook</div><p>MA = internal + decisions + future. FA = external + legal + past.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">2</div><h2>Relevant Costing</h2></div>
+  <div class="card">
+    <p>A cost is relevant to a decision only if it meets <strong>both</strong> conditions:</p>
+    <div class="grid2" style="margin:0.75rem 0">
+      <div class="mini"><strong>1. Future</strong><span>Must relate to a future cash flow. Costs already paid = irrelevant.</span></div>
+      <div class="mini"><strong>2. Differs between alternatives</strong><span>Must change depending on the decision. Same cost either way = irrelevant.</span></div>
+    </div>
+    <h3 style="margin-top:1rem">Key cost types</h3>
+    <ul>
+      <li><strong>Sunk cost</strong> — already incurred, cannot be recovered. Always irrelevant. <em>e.g. feasibility study already paid for.</em></li>
+      <li><strong>Committed cost</strong> — contractually agreed, will occur regardless of decision. Usually irrelevant.</li>
+      <li><strong>Opportunity cost</strong> — benefit foregone by choosing one option over the best alternative. Always relevant. <em>e.g. using own warehouse = foregone rental income.</em></li>
+    </ul>
+    <div class="memory"><div class="m-label">Short version</div><p>Relevant = future AND different. Sunk = irrelevant. Opportunity cost = always include it.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">3</div><h2>Cost-Volume-Profit (CVP) Analysis</h2></div>
+  <div class="card">
+    <h3>Key definitions</h3>
+    <ul>
+      <li><strong>Fixed Cost (FC)</strong> — unchanged regardless of output level (e.g. rent, salaries)</li>
+      <li><strong>Variable Cost (VC)</strong> — changes proportionally with output (e.g. raw materials)</li>
+      <li><strong>Contribution per unit</strong> — what each unit sold contributes to covering fixed costs and then profit</li>
+      <li><strong>Contribution Margin % (CM%)</strong> — contribution as a percentage of selling price</li>
+    </ul>
+
+    <div class="formula">
+      <div class="f-label">Contribution per unit</div>
+      <div class="f-eq">Contribution = Selling Price − Variable Cost per Unit</div>
+    </div>
+    <div class="formula">
+      <div class="f-label">Contribution Margin %</div>
+      <div class="f-eq">CM% = Contribution per Unit ÷ Selling Price × 100</div>
+    </div>
+    <div class="formula">
+      <div class="f-label">Break-Even Point — Units</div>
+      <div class="f-eq">BEP (units) = Fixed Costs ÷ Contribution per Unit</div>
+      <div class="f-note">Number of units where total revenue = total costs — no profit, no loss</div>
+    </div>
+    <div class="formula">
+      <div class="f-label">Break-Even Point — Revenue (£)</div>
+      <div class="f-eq">BEP (£) = Fixed Costs ÷ Contribution Margin %</div>
+      <div class="f-note">Useful when selling price and variable costs are given as percentages</div>
+    </div>
+    <div class="formula">
+      <div class="f-label">Margin of Safety (%)</div>
+      <div class="f-eq">MoS = (Budgeted Sales − BEP Sales) ÷ Budgeted Sales × 100</div>
+      <div class="f-note">How far sales can fall before the business makes a loss. Bigger MoS = safer.</div>
+    </div>
+    <div class="memory"><div class="m-label">Short version</div><p>BEP = FC ÷ CPU (units) or FC ÷ CM% (£ revenue). MoS = how far above BEP you are as a %. Higher MoS = more cushion.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">4</div><h2>Operating Gearing</h2></div>
+  <div class="card">
+    <p>The ratio of fixed costs to total costs. A business with high operating gearing has a large proportion of fixed costs relative to variable costs.</p>
+    <ul>
+      <li><strong>High gearing above BEP</strong> — profits rise very fast as each extra unit sold has high contribution</li>
+      <li><strong>High gearing below BEP</strong> — losses accumulate fast because fixed costs are high and unavoidable</li>
+      <li><strong>Bankruptcy risk</strong> — high fixed costs must still be paid even when sales collapse</li>
+      <li><strong>Shareholder perspective</strong> — attractive if strong growth expected (profit leverage), dangerous if sales decline</li>
+      <li><strong>Low gearing</strong> — more stable, lower risk both ways, less dramatic swings in profit</li>
+    </ul>
+    <div class="memory"><div class="m-label">Short version</div><p>High OG = amplified profit above BEP, amplified losses below it. It's a double-edged sword. Linked directly to BEP — more FC = higher BEP.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">5</div><h2>Weaknesses of BEP Analysis</h2></div>
+  <div class="card">
+    <ul>
+      <li><strong>Fixed vs variable assumption</strong> — reality is more complex; some costs are semi-variable</li>
+      <li><strong>Non-linear relationships</strong> — prices, discounts, and costs rarely stay constant at all volumes</li>
+      <li><strong>Stepped fixed costs</strong> — fixed costs can jump at certain output levels (e.g. need a second machine at 10,000 units)</li>
+      <li><strong>Multi-product complexity</strong> — BEP assumes a single product or a fixed sales mix; real businesses have changing product mixes</li>
+    </ul>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">6</div><h2>Marginal Analysis</h2></div>
+  <div class="card">
+    <p>Used when deciding whether to take on extra business. The key insight: if you have <strong>spare capacity</strong>, fixed costs are already covered — any positive contribution improves profit.</p>
+    <p><strong>Key variable: capacity.</strong> If you are at full capacity, accepting a new order means dropping an existing one → must include the opportunity cost of the displaced order.</p>
+    <h3 style="margin-top:1rem">Four main uses</h3>
+    <div class="grid2">
+      <div class="mini"><strong>Make-or-buy</strong><span>Compare VC of making in-house vs external buy price. Make if VC &lt; buy price (when spare capacity exists).</span></div>
+      <div class="mini"><strong>Pricing/contract decisions</strong><span>Accept contract if price &gt; VC per unit (spare capacity). At full capacity, price must cover VC + opportunity cost of displaced work.</span></div>
+      <div class="mini"><strong>Close or continue</strong><span>Keep a department/product if its contribution covers avoidable fixed costs. Don't close just because it makes a loss if it's covering some FC.</span></div>
+      <div class="mini"><strong>Scarce resource allocation</strong><span>Rank products by contribution per unit of the scarce resource (not just per unit of product).</span></div>
+    </div>
+    <div class="memory"><div class="m-label">Short version</div><p>Spare capacity → accept if price &gt; VC. Full capacity → include opportunity cost. Scarce resource → rank by contribution per unit of constraint.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">7</div><h2>Full Costing — 6-Step Process</h2></div>
+  <div class="card">
+    <p>Full (absorption) costing assigns ALL costs — direct and indirect — to products. Needed for inventory valuation and pricing decisions that must cover all costs.</p>
+    <ul>
+      <li><strong>Direct costs</strong>: directly traceable to a product (direct labour, direct materials, direct manufacturing overheads)</li>
+      <li><strong>Indirect costs (overheads)</strong>: shared costs that cannot be traced directly — must be allocated or apportioned</li>
+    </ul>
+    <div class="steps" style="margin-top:1rem">
+      <div class="step"><div class="step-n">1</div><div class="step-body"><strong>Allocate</strong> costs that are directly assignable to a specific cost centre (e.g. a machine that only one department uses)</div></div>
+      <div class="step"><div class="step-n">2</div><div class="step-body"><strong>Apportion</strong> shared overheads across production AND service cost centres (using a basis like floor area, headcount, machine hours)</div></div>
+      <div class="step"><div class="step-n">3</div><div class="step-body"><strong>Sum up</strong> all costs allocated and apportioned to each cost centre</div></div>
+      <div class="step"><div class="step-n">4</div><div class="step-body"><strong>Apportion service cost centres</strong> — re-apportion the service departments' costs to production departments (service depts don't produce, so their costs must flow through)</div></div>
+      <div class="step"><div class="step-n">5</div><div class="step-body"><strong>Sum up</strong> the total overhead in each production cost centre</div></div>
+      <div class="step"><div class="step-n">6</div><div class="step-body"><strong>Calculate the Overhead Absorption Rate (OAR)</strong> = Total Overhead ÷ Activity base (e.g. direct labour hours or machine hours)</div></div>
+    </div>
+    <div class="memory"><div class="m-label">Short version</div><p>Allocate direct → Apportion shared → Sum → Re-apportion service depts → Sum → Calculate OAR. OAR is applied to each unit of product.</p></div>
+  </div>
+</div>
+
+<!-- ==================== WEEK 3 ==================== -->
+<div id="w3" class="page">
+  <div class="section-title">Week 3 — Budgeting &amp; Management Control Systems</div>
+  <div class="section-sub">Drury chapters 15 &amp; 16 — Budget process, ZBB, control types, responsibility centres, performance targets</div>
+
+  <div class="topic-header"><div class="topic-num">1</div><h2>What is a Budget?</h2></div>
+  <div class="card">
+    <ul>
+      <li>A <strong>quantified plan</strong> for a specific future period — usually one year</li>
+      <li>Translates the long-term strategic plan into short-term operational targets</li>
+      <li>Coordinates the activities of <strong>all functions</strong> in a company</li>
+      <li>Managed by a <strong>Budget Committee</strong>, guided by a <strong>Budget Manual</strong> (rules &amp; procedures)</li>
+      <li>Results in <strong>forecasted financial statements</strong> (P&amp;L, balance sheet, cash flow)</li>
+    </ul>
+    <div class="memory"><div class="m-label">Short version</div><p>Budget = 1-year quantified plan. It coordinates all departments and links strategy to day-to-day operations.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">2</div><h2>The Budget Process — 9 Steps</h2></div>
+  <div class="card">
+    <p style="margin-bottom:0.75rem">Always starts with the <strong>limiting factor</strong> — the constraint that caps everything else (usually sales demand).</p>
+    <div class="steps">
+      <div class="step"><div class="step-n">1</div><div class="step-body"><strong>Establish responsibility</strong> — set up the Budget Committee</div></div>
+      <div class="step"><div class="step-n">2</div><div class="step-body"><strong>Communicate budget guidelines</strong> to relevant managers</div></div>
+      <div class="step"><div class="step-n">3</div><div class="step-body"><strong>Identify the key/limiting factor</strong> — what constrains the whole plan? (usually sales, sometimes materials or labour)</div></div>
+      <div class="step"><div class="step-n">4</div><div class="step-body"><strong>Prepare the limiting factor budget first</strong> (e.g. sales budget first if demand is the constraint)</div></div>
+      <div class="step"><div class="step-n">5</div><div class="step-body"><strong>Prepare draft budgets</strong> for all other areas (production, materials, labour, overheads, etc.)</div></div>
+      <div class="step"><div class="step-n">6</div><div class="step-body"><strong>Review and coordinate</strong> all budgets — check they are consistent</div></div>
+      <div class="step"><div class="step-n">7</div><div class="step-body"><strong>Prepare the master budgets</strong> (P&amp;L, balance sheet, cash flow)</div></div>
+      <div class="step"><div class="step-n">8</div><div class="step-body"><strong>Communicate budgets</strong> to all interested parties</div></div>
+      <div class="step"><div class="step-n">9</div><div class="step-body"><strong>Monitor actual vs budget</strong> — ongoing control throughout the year</div></div>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin-top:0.75rem">Function budget order: Sales → Production → Inventory → Materials → Purchasing → Labour → Factory overhead → Selling &amp; admin → Departmental → <strong>Master budget</strong></p>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">3</div><h2>Types of Budgeting Approaches</h2></div>
+
+  <div class="collapsible" id="c1">
+    <div class="coll-header" onclick="toggleColl('c1')">Incremental Budgeting <span class="coll-arrow">▼</span></div>
+    <div class="coll-body">
+      <p>Start from last year's budget and adjust up or down by a percentage or fixed amount.</p>
+      <ul>
+        <li>Simple and quick to prepare</li>
+        <li>Can embed historical inefficiencies — no incentive to question base spending</li>
+        <li>Most common in practice</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="collapsible" id="c2">
+    <div class="coll-header" onclick="toggleColl('c2')">Zero-Based Budgeting (ZBB) <span class="coll-arrow">▼</span></div>
+    <div class="coll-body">
+      <p>Every budget item must be <strong>justified from scratch</strong> — no carry-over from last year.</p>
+      <div class="steps">
+        <div class="step"><div class="step-n">1</div><div class="step-body">Describe each required activity and get approval</div></div>
+        <div class="step"><div class="step-n">2</div><div class="step-body">Evaluate and <strong>rank</strong> those activities by value/importance</div></div>
+        <div class="step"><div class="step-n">3</div><div class="step-body">Allocate resources starting from the best-ranked activities downward</div></div>
+      </div>
+      <ul style="margin-top:0.5rem">
+        <li>Management focuses more on activities/programmes, not just line items</li>
+        <li>More time-consuming and resource-intensive than incremental</li>
+        <li>Forces departments to justify their existence every year</li>
+      </ul>
+      <div class="memory"><div class="m-label">Short version</div><p>ZBB = start from zero, justify everything. More thorough but expensive. Stops inefficiencies compounding year-on-year.</p></div>
+    </div>
+  </div>
+
+  <div class="collapsible" id="c3">
+    <div class="coll-header" onclick="toggleColl('c3')">Activity-Based Budgeting (ABB) <span class="coll-arrow">▼</span></div>
+    <div class="coll-body">
+      <ul>
+        <li>Estimate production and sales volume by product and/or customer</li>
+        <li>Estimate the <strong>demand per activity</strong> that those volumes create</li>
+        <li>Determine the resources required for those activities</li>
+        <li>Estimate the quantity and cost of those resources</li>
+      </ul>
+      <p>Like Activity-Based Costing (ABC) but applied to budgeting instead of cost allocation.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1rem">
+    <h3>Criticisms of Budgets (all can be overcome with good management)</h3>
+    <ul>
+      <li>Encourages <strong>inflexibility</strong> — managers stick to budget even when conditions change</li>
+      <li>Time-consuming and expensive to prepare</li>
+      <li>Ignores key <strong>non-financial value drivers</strong></li>
+      <li>Only covers <strong>12 months</strong> — misses longer strategic cycles</li>
+      <li>Based on <strong>uncertain forecasts</strong>, especially for later months</li>
+      <li>Drives attempting to <strong>meet</strong> targets rather than beat them</li>
+      <li><strong>End-of-year spending</strong> to avoid budget reduction the following year</li>
+      <li>Can become <strong>disconnected from strategy</strong></li>
+    </ul>
+    <div class="callout-warn"><div class="cw-label">Exam note</div><p>A discussion question might ask "critically evaluate the use of budgets" — cover both purposes and criticisms. Always mention that problems stem from misuse, not from budgeting itself.</p></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="topic-header"><div class="topic-num">4</div><h2>Management Control Systems &amp; Goal Congruence</h2></div>
+  <div class="card">
+    <p>Control ensures the organisation stays on course. Three main types:</p>
+    <div class="grid3">
+      <div class="mini"><strong>Action (behavioural) controls</strong><span>Behavioural constraints, pre-action reviews, action accountability. Focus on <em>prevention</em> before something goes wrong.</span></div>
+      <div class="mini"><strong>Personnel / cultural controls</strong><span>Select people with right values. Shared norms. Training, job design. Employees self-regulate. Socialization into company culture.</span></div>
+      <div class="mini"><strong>Results (output) controls</strong><span>Measure outcomes. Four stages: (1) set measures → (2) set targets → (3) measure performance → (4) reward/punish.</span></div>
+    </div>
+    <h3 style="margin-top:1rem">Goal Congruence — The Central Problem of Control</h3>
+    <p>For a control system to work properly, three things must overlap:</p>
+    <ul>
+      <li><strong>A</strong> — Behaviour necessary to achieve organisational goals</li>
+      <li><strong>B</strong> — Behaviour actually engaged in by the individual manager</li>
+      <li><strong>C</strong> — Behaviour formally measured by the performance system</li>
+    </ul>
+    <p style="margin-top:0.5rem">When A, B and C don't fully overlap, managers optimise for what gets measured (C) rather than what actually benefits the organisation (A). This is the core problem with designing performance measurement systems.</p>
+    <div class="callout-warn"><div class="cw-label">Exam-relevant principle</div><p><em>What gets measured gets managed</em> — even if it's the wrong thing. This is why choosing the right performance measures is critical, and why poorly designed systems create dysfunctional behaviour.</p></div>
+    <p style="margin-top:0.5rem">Management Accounting controls tend to dominate because monetary measures aggregate diverse activities, profitability is essential for survival, financial metrics enable a common decision rule, and they give managers more autonomy.</p>
+    <div class="memory"><div class="m-label">Short version</div><p>Goal congruence = org goals, manager behaviour, and measured behaviour all align. In practice they often don't. The performance system must measure what actually matters, or managers will game the metric.</p></div>
+  </div>
+
+
+
+  <div class="topic-header"><div class="topic-num">5</div><h2>Feedback vs Feed-Forward Control</h2></div>
+  <div class="card">
+    <div class="grid2">
+      <div class="mini"><strong>Feedback control</strong><span>Compares actual output vs desired output AFTER the event. Corrects errors that have already occurred. Reactive. Allows errors to happen first.</span></div>
+      <div class="mini"><strong>Feed-forward control</strong><span>Predicts future outputs BEFORE they occur. Corrective action taken in advance to <em>prevent</em> differences. Proactive. More preferable than feedback.</span></div>
+    </div>
+    <div class="memory"><div class="m-label">Short version</div><p>Feedback = look back and correct. Feed-forward = look ahead and prevent. Feed-forward is always preferred.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">6</div><h2>Responsibility Centres</h2></div>
+  <div class="card">
+    <p>Organisational units held accountable for specific financial outcomes. Each type has increasing scope of responsibility:</p>
+    <table>
+      <tr><th>Centre type</th><th>Accountable for</th><th>Sub-types / notes</th></tr>
+      <tr><td><strong>Cost centre</strong></td><td>Costs only</td><td>Standard (vs standard cost) or Discretionary (output hard to measure in £)</td></tr>
+      <tr><td><strong>Revenue centre</strong></td><td>Revenues only</td><td>e.g. a regional sales team with no control over costs</td></tr>
+      <tr><td><strong>Profit centre</strong></td><td>Both costs and revenues</td><td>e.g. a product division</td></tr>
+      <tr><td><strong>Investment centre</strong></td><td>Profits + capital investment decisions</td><td>Most accountability — controls assets used; e.g. a subsidiary company</td></tr>
+    </table>
+    <div class="memory"><div class="m-label">Short version</div><p>Cost → Revenue → Profit → Investment. Each adds more control. Investment centre = fullest accountability.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">7</div><h2>Controllability Principle</h2></div>
+  <div class="card">
+    <p>Only charge managers for costs/revenues they can actually influence. Holding managers responsible for things outside their control is demotivating and unfair.</p>
+    <table>
+      <tr><th>Manager controls</th><th>Responsibility</th></tr>
+      <tr><td>Both quantity AND price</td><td>Responsible for all expenditure</td></tr>
+      <tr><td>Quantity only (not price)</td><td>Only accountable for usage/volume differences</td></tr>
+      <tr><td>Neither quantity nor price</td><td>Not controllable — remove from their report or show separately</td></tr>
+    </table>
+    <p style="margin-top:0.75rem">Uncontrollable factors include: economic/competitive environment, acts of nature, interdependencies with other business units.</p>
+    <p>Solutions: <strong>specify uncontrollables before measurement period</strong> (eliminate or report separately), or after: use variance analysis, flexible budgets, relative/subjective evaluations.</p>
+    <div class="memory"><div class="m-label">Short version</div><p>Only charge what managers can control. Uncontrollables should be eliminated or shown separately. General rule: hold managers accountable for what you want them to pay attention to.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">8</div><h2>Setting Performance Targets</h2></div>
+  <div class="card">
+    <p>Targets must be <strong>challenging but achievable</strong>. Too easy = no motivation. Too hard = demoralising.</p>
+    <ul>
+      <li>Clearly defined quantitative goals motivate higher performance levels</li>
+      <li>Difficulty should relate to the level of <strong>task uncertainty</strong></li>
+      <li>Targets must be <strong>accepted</strong> by the manager to be effective</li>
+    </ul>
+    <h3 style="margin-top:0.75rem">Budget Difficulty vs Performance (the curve)</h3>
+    <p>Research shows a non-linear relationship between how hard a budget is and the performance it motivates:</p>
+    <ul>
+      <li><strong>Expectations budget</strong> (easy) — actual performance follows the budget level; no stretch, no improvement</li>
+      <li><strong>Optimal performance budget</strong> — sits between easy and very difficult; this level motivates the <em>highest actual performance</em></li>
+      <li><strong>Budget level</strong> (very difficult/aspirational) — actual performance falls <em>below</em> the budget; the target is set above what managers can realistically achieve, creating an adverse budget variance</li>
+    </ul>
+    <p>The key insight: <strong>the budget level that motivates best performance is unlikely to be achieved most of the time</strong> — it sits above the peak of the performance curve. Setting aspirational targets creates an "aspirational gap" — actual rarely hits the target, but performance is higher than it would have been with an easy target.</p>
+    <div class="memory"><div class="m-label">Short version</div><p>Easy targets = low performance. Aspirational targets = high performance but often missed. The "sweet spot" (optimal) is challenging but just achievable. Aspirational budgets purposely set above the achievable peak.</p></div>
+    <h3 style="margin-top:1rem">Participation vs Imposed targets</h3>
+    <div class="grid2">
+      <div class="mini"><strong>Advantages of participation</strong><span>Targets more likely to be accepted. Reduces information asymmetry (manager knows their area best). Reduces negative/dysfunctional behaviour.</span></div>
+      <div class="mini"><strong>Limitations of participation</strong><span>Manager may negotiate lower (easier) targets — "budgetary slack". Participation alone doesn't ensure commitment. Top-down may be better for highly programmable tasks.</span></div>
+    </div>
+    <h3 style="margin-top:1rem">Performance appraisal styles</h3>
+    <div class="grid3">
+      <div class="mini"><strong>Budget-constrained</strong><span>Evaluated on short-term ability to meet budget. Can encourage dysfunctional short-termism.</span></div>
+      <div class="mini"><strong>Profit-conscious</strong><span>Evaluated on long-term general effectiveness. Broader view than just the budget.</span></div>
+      <div class="mini"><strong>Non-accounting</strong><span>Accounting data plays minor role. Focus on qualitative/strategic goals.</span></div>
+    </div>
+    <h3 style="margin-top:1rem">Hopwood's empirical findings on appraisal styles</h3>
+    <p>Hopwood's research found that the three styles produce very different behavioural outcomes — important for evaluating which style a firm should adopt:</p>
+    <table>
+      <tr><th>Effect on managers</th><th>Budget-constrained</th><th>Profit-conscious</th><th>Non-accounting</th></tr>
+      <tr><td>Involvement with costs</td><td>High</td><td>High</td><td>Low</td></tr>
+      <tr><td>Job-related tension</td><td class="adv">High</td><td>Medium</td><td>Medium</td></tr>
+      <tr><td>Manipulation of accounting info</td><td class="adv">Extensive</td><td>Little</td><td>Little</td></tr>
+      <tr><td>Relations with superior</td><td class="adv">Poor</td><td class="fav">Good</td><td class="fav">Good</td></tr>
+      <tr><td>Relations with colleagues</td><td class="adv">Poor</td><td class="fav">Good</td><td class="fav">Good</td></tr>
+    </table>
+    <div class="memory"><div class="m-label">Short version</div><p>Budget-constrained style gets cost involvement but at a heavy behavioural cost — high tension, gaming of figures, and damaged relationships. Profit-conscious gives the same engagement without the dysfunctional side effects.</p></div>
+    <div class="exam-tip"><div class="et-label">Exam tip</div><p>If asked to "evaluate the use of a budget-constrained appraisal style", cite Hopwood: it drives short-termism, extensive manipulation of accounting data, and poor working relationships, despite producing the high cost-consciousness managers want.</p></div>
+  </div>
+</div>
+
+<!-- ==================== WEEKS 4–5 ==================== -->
+<div id="w45" class="page">
+  <div class="section-title">Weeks 4–5 — Standard Costing &amp; Variances</div>
+  <div class="section-sub">Drury chapters 17 &amp; 18 — Standard costs, all variance formulas, mix/yield, planning vs operating</div>
+
+  <div class="topic-header"><div class="topic-num">1</div><h2>What is Standard Costing?</h2></div>
+  <div class="card">
+    <ul>
+      <li>Standard costs are <strong>target costs per unit</strong> of output for each operation</li>
+      <li>A <strong>budget</strong> = total expected cost for the whole activity. A <strong>standard</strong> = expected cost <em>per unit</em></li>
+      <li>Needed because pricing decisions must be made <em>before</em> production — can't wait to see what it actually costs</li>
+    </ul>
+    <h3 style="margin-top:1rem">How standards are set</h3>
+    <div class="grid2">
+      <div class="mini"><strong>Historical records</strong><span>Use past actual costs. Quick. Risk: embeds past inefficiencies into the standard.</span></div>
+      <div class="mini"><strong>Engineering studies</strong><span>Detailed study of each operation. Defines standard qty × standard price. More accurate but expensive. Overheads split into fixed and variable elements.</span></div>
+    </div>
+    <h3 style="margin-top:1rem">Five purposes of standard costing</h3>
+    <ul>
+      <li>Provide <strong>predictions</strong> of future costs for pricing/decision-making</li>
+      <li>Provide a <strong>challenging target</strong> to motivate staff</li>
+      <li>Assist <strong>setting budgets</strong> and evaluating performance</li>
+      <li>Act as a <strong>control device</strong> — highlights activities that don't conform to plan</li>
+      <li>Simplify <strong>inventory valuation</strong></li>
+    </ul>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">2</div><h2>The Variance Hierarchy</h2></div>
+  <div class="card">
+    <p>All variances nest under <strong>Profit Variance</strong>. Understanding this tree helps you see how individual variances relate and reconcile to the total profit difference.</p>
+    <table>
+      <tr><th colspan="3">Profit Variance</th></tr>
+      <tr><td><strong>Total Sales Margin Variance</strong></td><td><strong>Total Production Cost Variance</strong></td><td><strong>Selling &amp; Distribution Cost Variances</strong></td></tr>
+      <tr><td>↳ Sales margin <em>price</em> variance<br>↳ Sales margin <em>volume</em> variance</td><td>↳ Total direct <em>materials</em> variance<br>&nbsp;&nbsp;&nbsp;→ Materials price variance<br>&nbsp;&nbsp;&nbsp;→ Materials usage variance<br>↳ Total direct <em>wages</em> variance<br>&nbsp;&nbsp;&nbsp;→ Wage rate variance<br>&nbsp;&nbsp;&nbsp;→ Labour efficiency variance<br>↳ Total <em>variable overhead</em> variance<br>&nbsp;&nbsp;&nbsp;→ VO expenditure variance<br>&nbsp;&nbsp;&nbsp;→ VO efficiency variance<br>↳ Fixed overhead expenditure variance</td><td>↳ (e.g. delivery costs vs budget)</td></tr>
+    </table>
+    <div class="memory"><div class="m-label">Key principle</div><p>Start at profit variance, break it down level by level. Each sub-variance explains a piece of why actual profit ≠ standard profit. They all sum back to the total profit variance.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">3</div><h2>Core Variance Formulas</h2></div>
+  <div class="card">
+    <p><span class="badge b-green">Favourable (F)</span> = actual is better than standard (more revenue or less cost). <span class="badge b-red">Adverse (A)</span> = actual is worse than standard.</p>
+    <div class="callout-warn"><div class="cw-label">General sign rule</div><p>For most variances: Standard − Actual. If positive → Favourable. If negative → Adverse. Exception: Labour Rate variance is Actual − Standard (reversed — see below).</p></div>
+  </div>
+
+  <div class="collapsible" id="v1">
+    <div class="coll-header" onclick="toggleColl('v1')">Sales Margin Variances <span class="coll-arrow">▼</span></div>
+    <div class="coll-body">
+      <p>These analyse whether the sales team performed as expected in terms of volumes sold and prices charged.</p>
+      <div class="formula">
+        <div class="f-label">Sales Margin Volume Variance</div>
+        <div class="f-eq">(Actual Volume − Budgeted Volume) × Standard Contribution Margin per unit</div>
+        <div class="f-note">AV &gt; BV → Favourable (sold more units than expected). Measures the effect of selling more/fewer units.</div>
+      </div>
+      <div class="formula">
+        <div class="f-label">Sales Margin Price Variance</div>
+        <div class="f-eq">(Actual Selling Price − Standard Selling Price) × Actual Volume</div>
+        <div class="f-note">ASP &gt; SSP → Favourable (charged a higher price than standard). Measures the effect of price differences.</div>
+      </div>
+      <div class="memory"><div class="m-label">Link</div><p>Volume variance = did we sell the right quantity? Price variance = did we sell at the right price? These two together explain the total sales margin variance.</p></div>
+    </div>
+  </div>
+
+  <div class="collapsible" id="v2">
+    <div class="coll-header" onclick="toggleColl('v2')">Material Variances <span class="coll-arrow">▼</span></div>
+    <div class="coll-body">
+      <div class="formula">
+        <div class="f-label">Material Usage Variance</div>
+        <div class="f-eq">(Standard Qty for Actual Output − Actual Qty Used) × Standard Price</div>
+        <div class="f-note">SQ &gt; AQ → Favourable (used less material than the standard allows). Purchasing/production manager responsible.</div>
+      </div>
+      <div class="formula">
+        <div class="f-label">Material Price Variance</div>
+        <div class="f-eq">(Standard Price − Actual Price) × Actual Quantity Purchased</div>
+        <div class="f-note">SP &gt; AP → Favourable (paid less per unit than the standard). Purchasing manager responsible.</div>
+      </div>
+      <div class="memory"><div class="m-label">Link to full costing</div><p>Usage variance = was the material used efficiently? Price variance = did we buy at the right price? A favourable price variance can be achieved by buying a cheaper (lower quality) material, which then causes an adverse usage variance — the two interact.</p></div>
+    </div>
+  </div>
+
+  <div class="collapsible" id="v3">
+    <div class="coll-header" onclick="toggleColl('v3')">Labour Variances <span class="coll-arrow">▼</span></div>
+    <div class="coll-body">
+      <div class="formula">
+        <div class="f-label">Labour Efficiency Variance</div>
+        <div class="f-eq">(Standard Hours for Actual Output − Actual Hours Worked) × Standard Rate</div>
+        <div class="f-note">SH &gt; AH → Favourable (completed work faster than planned). Production manager responsible.</div>
+      </div>
+      <div class="formula">
+        <div class="f-label">Labour Rate Variance ⚠ REVERSED FORMULA</div>
+        <div class="f-eq">(Actual Rate − Standard Rate) × Actual Hours Worked</div>
+        <div class="f-note">AR &gt; SR → ADVERSE (paid workers more per hour than standard). Note: this formula is Actual minus Standard — the OPPOSITE of most other variances. HR/payroll responsible.</div>
+      </div>
+      <div class="callout-warn"><div class="cw-label">Watch out in the exam</div><p>Labour Rate is the only major variance where Actual comes FIRST. A positive result here = Adverse (you paid MORE per hour). Don't confuse with the general rule.</p></div>
+    </div>
+  </div>
+
+  <div class="collapsible" id="v4">
+    <div class="coll-header" onclick="toggleColl('v4')">Variable Overhead Variances <span class="coll-arrow">▼</span></div>
+    <div class="coll-body">
+      <div class="formula">
+        <div class="f-label">Variable Overhead Expenditure Variance</div>
+        <div class="f-eq">Budgeted Flexed Variable Overhead − Actual Variable Overhead</div>
+        <div class="f-note">Flexed budget = what VO should have been for actual hours worked. Positive = Favourable (spent less than budgeted VO for the hours worked).</div>
+      </div>
+      <div class="formula">
+        <div class="f-label">Variable Overhead Efficiency Variance</div>
+        <div class="f-eq">(Standard Hours for Actual Output − Actual Hours) × Standard Variable OH Rate</div>
+        <div class="f-note">Same structure as Labour Efficiency — because VO is assumed to vary with hours worked.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="collapsible" id="v5">
+    <div class="coll-header" onclick="toggleColl('v5')">Fixed Overhead Variance <span class="coll-arrow">▼</span></div>
+    <div class="coll-body">
+      <div class="formula">
+        <div class="f-label">Fixed Overhead Total Variance</div>
+        <div class="f-eq">Budgeted Fixed Overhead − Actual Fixed Overhead</div>
+        <div class="f-note">Simple: did we spend more or less on fixed costs than budgeted? Fixed costs should not vary, so any difference = control issue.</div>
+      </div>
+      <p>Fixed overheads are not affected by volume changes in the short run — that's what makes them "fixed".</p>
+    </div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">4</div><h2>Planning vs Operating Variances</h2></div>
+  <div class="card">
+    <p>Criticism: standard variance analysis compares actual vs a standard that was set based on conditions that may have changed since the budget was prepared.</p>
+    <p>The <strong>ex post variance analysis</strong> approach separates the total variance into:</p>
+    <div class="grid2">
+      <div class="mini"><strong>Planning variance</strong><span>Original standard vs revised (ex post) standard. Shows whether the PLAN itself was realistic given what we now know about conditions. This is management's fault for poor forecasting.</span></div>
+      <div class="mini"><strong>Operating variance</strong><span>Revised standard vs actual performance. Shows how well managers PERFORMED given the actual conditions they faced. This is operational management's responsibility.</span></div>
+    </div>
+    <p style="margin-top:0.75rem">Example: if steel prices rose unexpectedly, the materials price variance should be split between (a) the planning variance — the part due to an unexpected price rise, and (b) the operating variance — the part due to purchasing manager's performance in that new environment.</p>
+    <div class="memory"><div class="m-label">Short version</div><p>Planning variance = was the standard right? Operating variance = did we perform well given actual conditions? Separates forecasting quality from operational performance.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">5</div><h2>Investigating Variances</h2></div>
+  <div class="card">
+    <p>Not every variance should be investigated — it costs time and money. Management must decide which ones are worth it.</p>
+    <p>Variances can arise from:</p>
+    <ul>
+      <li>Measurement errors (data recording mistakes)</li>
+      <li>Out-of-date standards (conditions changed since standard was set)</li>
+      <li>Out-of-control operations (genuine performance problem)</li>
+      <li>Random/uncontrollable factors (market changes, weather, etc.)</li>
+    </ul>
+    <h3 style="margin-top:1rem">Three investigation outcomes</h3>
+    <div class="grid3">
+      <div class="mini"><strong>Random / uncontrollable</strong><span>Operation is in control; variance is just noise. No corrective action needed.</span></div>
+      <div class="mini"><strong>Assignable, cost &gt; benefit</strong><span>Something went wrong but the cost of fixing it exceeds the benefit. Note and monitor.</span></div>
+      <div class="mini"><strong>Assignable, benefit &gt; cost</strong><span>Worth investigating and correcting. Take action.</span></div>
+    </div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">6</div><h2>Recording Standard Costs in the Accounts</h2></div>
+  <div class="card">
+    <p>Variances are isolated in the ledger at the point they arise — <span class="badge b-red">Adverse = Debit</span> <span class="badge b-green">Favourable = Credit</span>. The key principle: WIP is always recorded at <strong>standard cost</strong>; any difference between standard and actual is posted to a variance account immediately.</p>
+  </div>
+
+  <div class="collapsible" id="acc1">
+    <div class="coll-header" onclick="toggleColl('acc1')">1 &amp; 2 — Purchase &amp; Issue of Materials <span class="coll-arrow">▼</span></div>
+    <div class="coll-body">
+      <table>
+        <tr><th>#</th><th>Transaction</th><th>Dr</th><th>Cr</th></tr>
+        <tr><td>1</td><td><strong>Purchase material A</strong></td><td>Stores ledger (AQ × SP) + Material price variance (if Adv)</td><td>Creditors (AQ × AP)</td></tr>
+        <tr><td>2</td><td><strong>Issue material A to production</strong></td><td>WIP (SQ × SP) + Material usage variance (if Adv)</td><td>Stores ledger (AQ × SP)</td></tr>
+        <tr><td>3</td><td><strong>Issue material B to production</strong></td><td>WIP (SQ × SP) + Material usage variance (if Adv)</td><td>Stores ledger (AQ × SP)</td></tr>
+      </table>
+      <div class="memory"><div class="m-label">Key rule — materials</div><p>Price variance isolated on <em>purchase</em>. Usage variance isolated on <em>issue</em>. Stores ledger always held at standard price (AQ × SP).</p></div>
+    </div>
+  </div>
+
+  <div class="collapsible" id="acc2">
+    <div class="coll-header" onclick="toggleColl('acc2')">3 — Direct Wages <span class="coll-arrow">▼</span></div>
+    <div class="coll-body">
+      <table>
+        <tr><th>#</th><th>Transaction</th><th>Dr</th><th>Cr</th></tr>
+        <tr><td>5</td><td><strong>Accrue actual wages</strong></td><td>Wages control account (AH × AR)</td><td>Wages accrued account (AH × AR)</td></tr>
+        <tr><td>6</td><td><strong>Transfer to WIP at standard</strong></td><td>WIP (SH × SR) + Wage rate variance (if Adv) + Labour efficiency variance (if Adv)</td><td>Wages control account</td></tr>
+      </table>
+      <div class="memory"><div class="m-label">Key rule — labour</div><p>Wages control holds the actual cost (AH × AR). WIP absorbs only the standard cost (SH × SR). The difference between them = rate variance + efficiency variance.</p></div>
+    </div>
+  </div>
+
+  <div class="collapsible" id="acc3">
+    <div class="coll-header" onclick="toggleColl('acc3')">4 &amp; 5 — Overheads &amp; Completion <span class="coll-arrow">▼</span></div>
+    <div class="coll-body">
+      <table>
+        <tr><th>#</th><th>Transaction</th><th>Dr</th><th>Cr</th></tr>
+        <tr><td>7</td><td><strong>Record actual overheads incurred</strong></td><td>Factory VO control + Factory FO control</td><td>Expense creditors</td></tr>
+        <tr><td>8</td><td><strong>Absorb VO into WIP</strong></td><td>WIP (SH × std VO rate) + VO efficiency variance (if Adv)</td><td>Factory VO control</td></tr>
+        <tr><td>8</td><td><strong>Absorb FO into WIP + isolate variances</strong></td><td>WIP (SQ × SP) + Volume variance (if Adv) + FO control (exp. var. if Fav)</td><td>Factory FO control</td></tr>
+        <tr><td>9</td><td><strong>Transfer completed units</strong></td><td>Finished goods (at standard cost)</td><td>WIP (at standard cost)</td></tr>
+        <tr><td>10</td><td><strong>Sales</strong></td><td>Debtors (actual revenue) + Cost of sales (standard cost)</td><td>Sales account + Finished goods</td></tr>
+      </table>
+      <p style="margin-top:0.75rem;font-size:13px;color:var(--muted)">Profit calculation: <strong>Standard profit − Adverse variances + Favourable variances = Actual profit</strong></p>
+      <div class="memory"><div class="m-label">Key rule — overheads &amp; completion</div><p>Everything flows through WIP at standard cost. Variances are debited (adverse) or credited (favourable) at each stage. Final profit is standard profit adjusted by net variances.</p></div>
+    </div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">7</div><h2>Worked Example — All Variances (Lecture 4 After Class)</h2></div>
+  <div class="collapsible" id="we1">
+    <div class="coll-header" onclick="toggleColl('we1')">Worked Example — Full Variance Calculation with Numbers <span class="coll-arrow">▼</span></div>
+    <div class="coll-body">
+      <p style="font-size:13px;margin-bottom:0.75rem"><strong>Given:</strong> Budget = 10,000 units, std SP = £88, std material A = 2kg@£10, B = 1kg@£15, labour = 3hrs@£9, std VO rate = £2/hr, budgeted FO = £120,000. Actual = 9,000 units sold @£90; Mat A: 19,000kg@£11; Mat B: 10,100kg@£14; Labour: 28,500hrs@£9.60; VO actual = £52,000; FO actual = £116,000.</p>
+      <table>
+        <tr><th>Variance</th><th>Calculation</th><th>Result</th></tr>
+        <tr><td>Sales volume</td><td>(9,000 − 10,000) × £20</td><td class="adv">£20,000 Adv</td></tr>
+        <tr><td>Sales price</td><td>(£90 − £88) × 9,000</td><td class="fav">£18,000 Fav</td></tr>
+        <tr><td>Material A usage</td><td>(2×9,000 − 19,000) × £10</td><td class="adv">£10,000 Adv</td></tr>
+        <tr><td>Material B usage</td><td>(1×9,000 − 10,100) × £15</td><td class="adv">£16,500 Adv</td></tr>
+        <tr><td>Material A price</td><td>(£10 − £11) × 19,000</td><td class="adv">£19,000 Adv</td></tr>
+        <tr><td>Material B price</td><td>(£15 − £14) × 10,100</td><td class="fav">£10,100 Fav</td></tr>
+        <tr><td>Labour efficiency</td><td>(3×9,000 − 28,500) × £9</td><td class="adv">£13,500 Adv</td></tr>
+        <tr><td>Labour rate</td><td>(£9 − £9.60) × 28,500</td><td class="adv">£17,100 Adv</td></tr>
+        <tr><td>VO expenditure</td><td>28,500×£2 − £52,000</td><td class="fav">£5,000 Fav</td></tr>
+        <tr><td>VO efficiency</td><td>(9,000×3 − 28,500) × £2</td><td class="adv">£3,000 Adv</td></tr>
+        <tr><td>Fixed overhead</td><td>£120,000 − £116,000</td><td class="fav">£4,000 Fav</td></tr>
+      </table>
+      <div class="callout-warn"><div class="cw-label">Exam tip</div><p>Always state F or A clearly. Show the full formula with numbers substituted in — partial marks are given for method even if you make an arithmetic error.</p></div>
+    </div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">8</div><h2>Direct Materials Mix &amp; Yield Variances</h2></div>
+  <div class="card">
+    <p>Used when a product is made from a <strong>blend of multiple materials</strong> (e.g. chemicals, food, drinks). The total Material Usage Variance splits into:</p>
+    <div class="formula">
+      <div class="f-label">Mix Variance</div>
+      <div class="f-eq">Arises when the actual blend of materials ≠ the standard blend
+(Std mix proportion × Actual total qty) − Actual qty of each material, all × Std Price</div>
+      <div class="f-note">Were we using the right proportions of each material?</div>
+    </div>
+    <div class="formula">
+      <div class="f-label">Yield Variance</div>
+      <div class="f-eq">(Actual output − Standard output for actual input) × Standard cost per unit of output</div>
+      <div class="f-note">Did we get the expected output from what we put in? e.g. 100,000 litres in should yield 90,000 out. If 92,700 came out → £6 × 2,700 = £16,200 Favourable.</div>
+    </div>
+    <div class="callout-warn"><div class="cw-label">Key relationship</div><p>Material Usage Variance = Mix Variance + Yield Variance. They are sub-variances of usage, not independent.</p></div>
+    <div class="memory"><div class="m-label">Short version</div><p>Mix = right proportions? Yield = right output from the inputs? Together they explain the usage variance.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">9</div><h2>Sales Mix &amp; Sales Quantity Variances</h2></div>
+  <div class="card">
+    <p>Used when a company sells <strong>multiple products</strong>. The total Sales Volume Variance splits into:</p>
+    <div class="formula">
+      <div class="f-label">Sales Margin Mix Variance</div>
+      <div class="f-eq">Effect of selling a different PROPORTION of products than planned
+(Actual sales in std mix − Actual sales in actual mix) × Std Contribution Margin per product</div>
+      <div class="f-note">Did we sell more of the high-margin or low-margin products?</div>
+    </div>
+    <div class="formula">
+      <div class="f-label">Sales Quantity Variance</div>
+      <div class="f-eq">Effect of selling a different TOTAL NUMBER of units (at standard mix)
+(Actual total qty − Budgeted total qty) × Weighted average standard margin</div>
+      <div class="f-note">Did we sell enough total units, regardless of mix?</div>
+    </div>
+    <div class="callout-warn"><div class="cw-label">Key relationship</div><p>Sales Volume Variance = Mix Variance + Quantity Variance</p></div>
+  </div>
+</div>
+
+<!-- ==================== WEEK 2 ==================== -->
+<div id="w2" class="page">
+  <div class="section-title">Week 2 — EC1018 Revision Part 2</div>
+  <div class="section-sub">Overview of topics covered in weeks 6–9: investment appraisal, budgeting benefits, strategic management accounting &amp; divisional performance</div>
+
+  <div class="card" style="background:var(--surface2)">
+    <p><strong>Note:</strong> Week 2 is a high-level recap/preview of later topics. The detailed content for Investment Appraisal is in W6–7, Budgeting in W3, and Strategic MA in W8–9. Use this tab to see the overview and cross-links.</p>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">1</div><h2>Investment Appraisal — Overview</h2></div>
+  <div class="card">
+    <p>Topics introduced here, taught in depth in W6–7:</p>
+    <div class="grid2">
+      <div class="mini"><strong>Discount vs non-discount methods</strong><span>Non-discount: Payback, ARR. Discount: NPV, IRR. Discount methods are theoretically superior — they account for the time value of money.</span></div>
+      <div class="mini"><strong>Decision rules</strong><span>NPV &gt; 0 → accept. IRR &gt; cost of capital → accept. Payback within target period → accept.</span></div>
+      <div class="mini"><strong>Cash flows vs profits</strong><span>Investment appraisal uses <em>cash flows</em>, not accounting profits. Profits include non-cash items (depreciation). Cash is the correct measure of value.</span></div>
+      <div class="mini"><strong>Relevant cash flows</strong><span>Only incremental cash flows that change as a result of the decision. Same rule as relevant costing — future and differs.</span></div>
+    </div>
+    <div class="memory"><div class="m-label">Link to W6</div><p>Full coverage of NPV, IRR, payback, ARR and risk → see W6 tab.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">2</div><h2>Budgeting — Key Benefits &amp; Control Role</h2></div>
+  <div class="card">
+    <p>Week 2 summarises the core benefits of budgeting (taught fully in W3):</p>
+    <ul>
+      <li><strong>Promote forward thinking</strong> — forces management to plan ahead, anticipate problems</li>
+      <li><strong>Motivate managers</strong> — targets provide direction and a basis for reward</li>
+      <li><strong>Basis for control</strong> — actual vs budget comparison drives corrective action</li>
+      <li><strong>System of authorisation</strong> — spending requires budget approval</li>
+      <li><strong>Coordinate all functions</strong> — aligns sales, production, finance, HR towards common targets</li>
+    </ul>
+    <h3 style="margin-top:1rem">Control Role of Budget — Variance Analysis &amp; Flexed Budget</h3>
+    <p>The budget's control role works through three steps: <strong>Perform → Compare → Take action</strong>.</p>
+    <p>But a critical issue: you cannot compare actual costs against the <em>original</em> budget if the actual volume of production differs from the budgeted volume — this gives misleading variances.</p>
+    <div class="formula">
+      <div class="f-label">Flexed Budget</div>
+      <div class="f-eq">A flexed budget adjusts the original budget to the ACTUAL level of activity achieved.
+Fixed costs remain the same. Variable costs are scaled to actual volume.
+Actual results are then compared against the FLEXED budget — not the original.</div>
+      <div class="f-note">Example: Budget 10,000 units, actual 9,000 units. Variable costs must be flexed down to 9,000 units before comparing. Otherwise a "saving" on variable costs just reflects lower output, not efficiency.</div>
+    </div>
+    <div class="callout-warn"><div class="cw-label">Why this matters for variances</div><p>All variance formulas (usage, efficiency, etc.) implicitly flex the budget by using <em>standard quantities for actual output</em> — e.g. SQ in material usage = standard qty for actual production. This IS the flexed budget principle embedded in every variance formula.</p></div>
+    <div class="memory"><div class="m-label">Short version</div><p>Flexed budget = adjust budget to actual volume before comparing. Fixed costs stay fixed, variable costs scale. All variance formulas already do this automatically.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">3</div><h2>Strategic Management Accounting</h2></div>
+  <div class="card">
+    <p>A form of management accounting that relates to <strong>external factors</strong> — goes beyond internal cost management to consider the competitive environment.</p>
+    <ul>
+      <li><strong>Customers and their profitability</strong> — which customers actually generate value?</li>
+      <li><strong>Balanced Scorecard</strong> — four perspectives linking strategy to financial outcomes (W8)</li>
+      <li><strong>Divisional performance measurement</strong> — how do we evaluate investment centre performance? (ROI, RI)</li>
+      <li><strong>Transfer pricing</strong> — how do divisions charge each other for internal transactions?</li>
+    </ul>
+
+    <h3 style="margin-top:1rem">Measuring Divisional Performance — ROI &amp; RI</h3>
+    <div class="formula">
+      <div class="f-label">Return on Investment (ROI)</div>
+      <div class="f-eq">ROI = Profit ÷ Capital Employed × 100%
+Decision rule: accept project if ROI &gt; target/hurdle rate</div>
+      <div class="f-note">Problem: a division with a high existing ROI may reject profitable new projects if they would lower its average ROI — goal incongruence.</div>
+    </div>
+    <div class="formula">
+      <div class="f-label">Residual Income (RI)</div>
+      <div class="f-eq">RI = Divisional Profit − (Capital Employed × Cost of Capital)
+Decision rule: accept project if RI &gt; 0 (positive RI adds value)</div>
+      <div class="f-note">Advantage over ROI: RI will always accept any project earning above the cost of capital — avoids goal incongruence.</div>
+    </div>
+    <div class="callout-warn"><div class="cw-label">ROI vs RI — key exam comparison</div><p>ROI is widely used but leads to under-investment (divisions reject profitable projects that dilute their ROI). RI fixes this — any project earning above the cost of capital increases RI and is accepted. RI better aligns divisional and company goals.</p></div>
+
+    <h3 style="margin-top:1rem">Transfer Pricing</h3>
+    <p>When one division supplies goods/services to another, the price charged is the <strong>transfer price</strong>. It affects divisional profit and therefore divisional performance measures.</p>
+    <table>
+      <tr><th>Method</th><th>How it works</th><th>Key issue</th></tr>
+      <tr><td><strong>Market price</strong></td><td>Transfer at external market price</td><td>Best when external market exists; fair to both divisions</td></tr>
+      <tr><td><strong>Cost-based</strong></td><td>Transfer at marginal cost, full cost, or cost-plus</td><td>At marginal cost: selling division makes no profit. At full cost: may distort decisions.</td></tr>
+      <tr><td><strong>Negotiated</strong></td><td>Divisions negotiate a mutually acceptable price</td><td>Depends on negotiating power; time-consuming</td></tr>
+    </table>
+    <div class="formula">
+      <div class="f-label">General Transfer Pricing Rule</div>
+      <div class="f-eq">Minimum Transfer Price = Marginal Cost + Opportunity Cost (if any)
+Where opportunity cost = contribution foregone from external sales if at full capacity</div>
+    </div>
+    <div class="memory"><div class="m-label">Short version</div><p>Transfer price = what one division charges another. Minimum = MC + opportunity cost. Market price is ideal. Main challenge: balancing divisional autonomy vs company-wide optimality.</p></div>
+  </div>
+</div>
+
+<!-- ==================== WEEK 6 ==================== -->
+<div id="w6" class="page">
+  <div class="section-title">Week 6 — Risk &amp; Investment Appraisal</div>
+  <div class="section-sub">Drury chapters 12 &amp; 13 — Risk, uncertainty, expected value, time value of money, payback, ARR, NPV, IRR</div>
+
+  <div class="topic-header"><div class="topic-num">1</div><h2>Risk vs Uncertainty</h2></div>
+  <div class="card">
+    <div class="grid2">
+      <div class="mini"><strong>Risk</strong><span>Several possible outcomes exist, AND there is enough past experience to produce statistical evidence (probability distributions). Outcomes can be objectively or subjectively estimated.</span></div>
+      <div class="mini"><strong>Uncertainty</strong><span>Several possible outcomes exist, but there is little previous evidence to predict them. No reliable probability distribution. Harder to quantify and manage.</span></div>
+    </div>
+    <p style="margin-top:0.75rem">Investment decisions involve large amounts, long commitment periods, and costly errors if wrong. The future is uncertain — we model it using <strong>probabilities and expected values</strong>.</p>
+    <div class="memory"><div class="m-label">Short version</div><p>Risk = uncertainty + probabilities. Uncertainty = no reliable probability data. Risk is quantifiable; uncertainty is not.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">2</div><h2>Expected Value &amp; Measuring Risk</h2></div>
+  <div class="card">
+    <div class="formula">
+      <div class="f-label">Expected Value (EV)</div>
+      <div class="f-eq">EV = Σ (Probability × Outcome)
+Sum of each possible outcome multiplied by its probability</div>
+      <div class="f-note">EV gives a single "average" outcome, but ignores the spread/variability of results.</div>
+    </div>
+    <div class="formula">
+      <div class="f-label">Standard Deviation (σ) — measuring spread of outcomes</div>
+      <div class="f-eq">σ = √[Σ p × (x − EV)²]
+Higher σ = greater spread = more risk</div>
+    </div>
+    <div class="formula">
+      <div class="f-label">Coefficient of Variation — relative risk measure</div>
+      <div class="f-eq">CV = Standard Deviation ÷ Expected Value
+Allows comparison of risk across projects of different sizes</div>
+      <div class="f-note">Two projects can have the same CV but different absolute σ — CV measures risk relative to return. Important when projects have different scales.</div>
+    </div>
+    <div class="callout-warn"><div class="cw-label">EV limitation</div><p>EV alone is not enough — two alternatives can have the same EV but very different risk profiles. You must also consider the spread (σ) and the decision-maker's attitude to risk.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">3</div><h2>Attitudes to Risk</h2></div>
+  <div class="card">
+    <div class="grid3">
+      <div class="mini"><strong>Risk seeker</strong><span>Prefers higher-risk alternatives, even at the same expected value. Would pick the riskier of two equal-EV options. Attracted by upside potential.</span></div>
+      <div class="mini"><strong>Risk averter (averse)</strong><span>Prefers less risky alternatives at the same expected value. Would accept a lower certain return rather than an uncertain higher one.</span></div>
+      <div class="mini"><strong>Risk neutral</strong><span>Indifferent to risk. Makes decisions purely on expected value. Would be indifferent between two equal-EV options regardless of risk.</span></div>
+    </div>
+    <div class="memory"><div class="m-label">Short version</div><p>Seeker = loves risk. Averter = avoids risk. Neutral = only cares about EV. Most real investors are risk averters — they demand higher return for higher risk.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">4</div><h2>Relevant Cash Flows &amp; Opportunity Cost in Investment</h2></div>
+  <div class="card">
+    <h3>Relevant cash flows — what to include</h3>
+    <ul>
+      <li>Only <strong>incremental cash flows directly attributable</strong> to the investment decision</li>
+      <li><strong>Depreciation is never included</strong> — it is a non-cash accounting entry (the asset cost is the cash flow at Year 0)</li>
+      <li><strong>Timing assumption</strong>: cash flows are assumed to occur in one lump sum at the <em>end</em> of each year (discount tables are built on this assumption)</li>
+      <li>If cash flows occur monthly, the annual discount rate must be converted to a monthly rate</li>
+      <li>Sunk costs already incurred are excluded — same rule as relevant costing</li>
+    </ul>
+    <h3 style="margin-top:1rem">Opportunity cost of an investment</h3>
+    <p>All investments are undertaken to earn a return. The rates of return available from alternative investments of similar risk represent the <strong>opportunity cost</strong> of committing funds to a capital project. If cash is tied up in a capital project, it cannot be invested elsewhere — this foregone return is what the discount rate represents.</p>
+    <div class="memory"><div class="m-label">Short version</div><p>Include only incremental cash flows. Exclude depreciation (non-cash). Year-end timing assumed. Discount rate = opportunity cost of capital = return you give up by investing here instead of elsewhere.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">5</div><h2>Time Value of Money</h2></div>
+  <div class="card">
+    <p>Money today is worth more than the same amount in the future because of:</p>
+    <ul>
+      <li><strong>Inflation</strong> — money loses purchasing power over time</li>
+      <li><strong>Time</strong> — you forgo the ability to use the money now</li>
+      <li><strong>Risk</strong> — future cash flows are uncertain</li>
+    </ul>
+    <p>Therefore a <strong>rate of return</strong> is required that compensates investors for all three factors.</p>
+    <div class="formula">
+      <div class="f-label">Compounding — future value of today's money</div>
+      <div class="f-eq">FV = PV × (1 + r)ⁿ
+e.g. £100 today at 10% for 2 years → £100 × (1.10)² = £121</div>
+    </div>
+    <div class="formula">
+      <div class="f-label">Discounting — present value of future money</div>
+      <div class="f-eq">PV = FV ÷ (1 + r)ⁿ
+e.g. £121 in 2 years at 10% → PV = £121 ÷ (1.10)² = £100</div>
+      <div class="f-note">Discounting converts future cash flows back to present value, making different-period cash flows comparable.</div>
+    </div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">6</div><h2>Investment Appraisal Methods</h2></div>
+  <div class="card">
+    <p>Investments involve current outlays for future benefits. They are the most important and hardest decisions a firm makes. Four simplifying starting assumptions (can be relaxed):</p>
+    <ul>
+      <li>All cash flows are known with certainty</li>
+      <li>Sufficient funds available for all profitable investments</li>
+      <li>No taxes</li>
+      <li>No inflation</li>
+    </ul>
+    <div class="grid2" style="margin-top:0.75rem">
+      <div class="mini"><strong>Non-discount methods</strong><span>Payback Period · Accounting Rate of Return (ARR). Simple but ignore time value of money.</span></div>
+      <div class="mini"><strong>Discount methods</strong><span>Net Present Value (NPV) · Internal Rate of Return (IRR). Theoretically superior — account for timing of cash flows.</span></div>
+    </div>
+  </div>
+
+  <div class="collapsible" id="ia1">
+    <div class="coll-header" onclick="toggleColl('ia1')">Payback Period <span class="coll-arrow">▼</span></div>
+    <div class="coll-body">
+      <p>Time required for a project's cumulative cash inflows to recover the initial investment outlay.</p>
+      <div class="formula">
+        <div class="f-label">Payback Period</div>
+        <div class="f-eq">Payback = Year before full recovery + (Remaining balance ÷ Cash flow in recovery year)</div>
+      </div>
+      <div class="grid2">
+        <div>
+          <p style="font-size:13px;font-weight:600;color:var(--red);margin-bottom:4px">Limitations</p>
+          <ul>
+            <li>Ignores <strong>time value of money</strong></li>
+            <li>Ignores cash flows <strong>after</strong> the payback period</li>
+          </ul>
+        </div>
+        <div>
+          <p style="font-size:13px;font-weight:600;color:var(--green);margin-bottom:4px">Why it's widely used</p>
+          <ul>
+            <li>Simple to understand</li>
+            <li>Good where <strong>liquidity constraints</strong> exist</li>
+            <li>Appropriate for <strong>risky/uncertain</strong> environments</li>
+            <li>Often used as an <strong>initial screening</strong> device</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="collapsible" id="ia2">
+    <div class="coll-header" onclick="toggleColl('ia2')">Accounting Rate of Return (ARR) <span class="coll-arrow">▼</span></div>
+    <div class="coll-body">
+      <div class="formula">
+        <div class="f-label">ARR</div>
+        <div class="f-eq">ARR = Average Annual Profit ÷ Average Investment Cost × 100%
+Average investment = (Initial outlay + Residual value) ÷ 2</div>
+        <div class="f-note">Decision rule: accept if ARR exceeds the target/hurdle rate</div>
+      </div>
+      <p style="margin-top:0.75rem">Limitations:</p>
+      <ul>
+        <li>Uses <strong>profits</strong> not cash flows — worse measure of value creation</li>
+        <li>Ignores <strong>time value of money</strong></li>
+        <li>Ignores the <strong>timing</strong> of cash flows (uses average)</li>
+        <li>Often used to measure <strong>managerial performance</strong> of business units (links to ROI)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="collapsible" id="ia3">
+    <div class="coll-header" onclick="toggleColl('ia3')">Net Present Value (NPV) <span class="coll-arrow">▼</span></div>
+    <div class="coll-body">
+      <p>Discounts all future cash flows back to present value and subtracts the initial investment. Measures the absolute increase in shareholder wealth from the project.</p>
+      <div class="formula">
+        <div class="f-label">NPV Formula</div>
+        <div class="f-eq">NPV = CF₁/(1+r)¹ + CF₂/(1+r)² + ... + CFₙ/(1+r)ⁿ − Initial Investment
+
+Decision rule: Accept if NPV &gt; 0 (adds value)
+              Reject if NPV &lt; 0 (destroys value)
+              Rank multiple projects by highest NPV (if no capital rationing)</div>
+      </div>
+      <ul style="margin-top:0.75rem">
+        <li>NPV uses <strong>cash flows</strong>, not profits</li>
+        <li>Accounts for <strong>time value of money</strong> — theoretically the best method</li>
+        <li>By discounting at the cost of capital, allows comparison with equal-risk market securities</li>
+        <li>An NPV of zero means the project earns exactly the required return — still acceptable</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="collapsible" id="ia4">
+    <div class="coll-header" onclick="toggleColl('ia4')">Internal Rate of Return (IRR) <span class="coll-arrow">▼</span></div>
+    <div class="coll-body">
+      <p>The discount rate that makes NPV = 0. The project's own rate of return.</p>
+      <div class="formula">
+        <div class="f-label">IRR — Interpolation Formula</div>
+        <div class="f-eq">IRR = A + [C/(C−D)] × (B−A)
+
+A = lower trial discount rate
+B = higher trial discount rate
+C = NPV at rate A (positive)
+D = NPV at rate B (negative)
+
+Decision rule: Accept if IRR &gt; cost of capital (hurdle rate)</div>
+        <div class="f-note">Example: 25% gives NPV +£84,800; 35% gives NPV −£66,530. IRR ≈ 25 + [84,800/(84,800+66,530)] × (35−25) = 30.3%</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>NPV vs IRR — Which is better?</h3>
+    <table>
+      <tr><th>Issue</th><th>NPV</th><th>IRR</th></tr>
+      <tr><td><strong>Mutually exclusive projects</strong></td><td class="fav">✓ Recommended — use NPV</td><td>Can give different ranking to NPV</td></tr>
+      <tr><td><strong>Percentage result</strong></td><td>Gives £ amount, not %</td><td>Gives % — easy to compare with cost of capital</td></tr>
+      <tr><td><strong>Reinvestment assumption</strong></td><td>Assumes reinvestment at <em>cost of capital</em> — more realistic</td><td>Assumes reinvestment at IRR — may be unrealistic</td></tr>
+      <tr><td><strong>Unconventional cash flows</strong></td><td class="fav">✓ One unique answer</td><td>Can give multiple IRRs — ambiguous</td></tr>
+      <tr><td><strong>Shareholder wealth</strong></td><td class="fav">✓ Directly measures £ added</td><td>Doesn't show absolute value created</td></tr>
+    </table>
+    <div class="memory"><div class="m-label">Short version</div><p>NPV is theoretically superior — always use NPV for mutually exclusive projects. IRR is useful for quick intuition (is the return above our hurdle rate?) but has problems with non-conventional cash flows and project ranking.</p></div>
+    <div class="exam-tip"><div class="et-label">Exam tip</div><p>If asked "why use NPV over IRR?" — cover: (1) mutually exclusive project ranking, (2) more realistic reinvestment assumption, (3) single answer (no multiple IRR issue), (4) directly measures shareholder wealth.</p></div>
+  </div>
+</div>
+
+
+<div id="w7" class="page">
+  <div class="section-title">Week 7 — Further Topics on Investment Appraisal</div>
+  <div class="section-sub">Drury chapter 14 — Capital rationing, taxation, inflation, CAPM, WACC, sensitivity analysis</div>
+
+  <div class="card" style="background:var(--surface2);border:1px solid var(--border)">
+    <p><strong>Recap from Week 6:</strong> Risk vs uncertainty · Expected value · NPV, IRR, Payback · Attitudes to risk. Week 7 builds on these by adding: capital rationing, tax effects, inflation adjustments, and risk-adjusted rates.</p>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">1</div><h2>Capital Rationing</h2></div>
+  <div class="card">
+    <p>Occurs when investment funds are <strong>limited</strong> and not all positive-NPV projects can be accepted. Simply ranking by highest NPV gives the wrong answer because it ignores how much capital each project uses.</p>
+    <div class="formula">
+      <div class="f-label">Profitability Index (PI)</div>
+      <div class="f-eq">PI = Present Value of Future Cash Flows ÷ Initial Investment Outlay</div>
+      <div class="f-note">PI &gt; 1 = value-creating. Rank from highest to lowest PI. Accept projects from top until capital runs out.</div>
+    </div>
+    <p>Even using PI: if the top-ranked projects leave some capital unused with no available project to absorb it, you should consider <strong>combinations of projects</strong> that maximise total NPV while using all available capital.</p>
+    <div class="memory"><div class="m-label">Short version</div><p>Capital rationing → PI, not just NPV. PI = PV ÷ Investment. Rank by PI. Consider combinations if there's leftover capital that can't be allocated.</p></div>
+    <div class="exam-tip"><div class="et-label">Exam tip</div><p>A common question: "Why shouldn't you rank by NPV alone under capital rationing?" Answer: NPV ignores return per £ invested. A £5m NPV on a £2m investment is better than £7m NPV on a £10m investment when capital is scarce.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">2</div><h2>Impact of Taxation</h2></div>
+  <div class="card">
+    <p>Tax has <strong>two opposing effects</strong> on investment cash flows:</p>
+    <div class="grid2">
+      <div class="mini"><strong>Tax on profits (negative)</strong><span>Corporation tax reduces net operating cash inflows. Tax is normally paid the year after the profit is earned (one-year lag).</span></div>
+      <div class="mini"><strong>Capital allowances (positive)</strong><span>Writing Down Allowances (WDA) reduce taxable profit → reduce tax paid. This is a partial tax relief on the capital cost of the asset.</span></div>
+    </div>
+    <div class="formula">
+      <div class="f-label">Capital Allowance (Writing Down Allowance)</div>
+      <div class="f-eq">WDA = WDA% × Written-down value of asset (reducing balance)
+Tax saving = WDA × Tax rate</div>
+      <div class="f-note">The tax saving on the capital allowance partially offsets the tax cost on profits. Without capital allowances, NPV would be lower.</div>
+    </div>
+    <div class="callout-warn"><div class="cw-label">Timing is critical</div><p>Always apply a one-year lag to tax cash flows unless the question states otherwise. Tax paid in Year 2 on Year 1 profits. This lag improves NPV (payments are delayed → less heavily discounted).</p></div>
+    <div class="memory"><div class="m-label">Short version</div><p>Tax reduces profit CF. Capital allowances give partial relief. Always time-lag the tax payments. Net effect = tax on profits − tax saved from capital allowances.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">3</div><h2>Inflation — Real vs Nominal</h2></div>
+  <div class="card">
+    <p>Inflation erodes purchasing power over time. There are two internally consistent approaches — <strong>both give the same NPV if applied correctly</strong>. The critical rule: be consistent.</p>
+    <div class="grid2">
+      <div class="mini"><strong>Nominal (money) approach</strong><span>Cash flows expressed in £ at the time they occur (include inflation). Discounted at the nominal (money) rate.</span></div>
+      <div class="mini"><strong>Real approach</strong><span>Cash flows expressed in today's purchasing power (inflation stripped out). Discounted at the real rate.</span></div>
+    </div>
+    <div class="formula">
+      <div class="f-label">Fisher Equation — Converting between nominal and real rates</div>
+      <div class="f-eq">(1 + nominal rate) = (1 + real rate) × (1 + inflation rate)
+Or approximately: nominal ≈ real + inflation</div>
+    </div>
+    <div class="formula">
+      <div class="f-label">Converting a nominal cash flow to real terms</div>
+      <div class="f-eq">Real CF = Nominal CF ÷ (1 + inflation rate)^n
+Where n = number of years in the future</div>
+    </div>
+    <div class="callout-warn"><div class="cw-label">Critical — must be consistent</div><p>Nominal CFs discounted at nominal rate = correct. Real CFs discounted at real rate = correct. Nominal CFs discounted at real rate = WRONG. This is the most common exam mistake.</p></div>
+    <div class="memory"><div class="m-label">Short version</div><p>Nominal = real-world £ values (include inflation). Real = today's purchasing power. Fisher equation converts rates. Always match — if one is nominal, the other must be too.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">4</div><h2>Risk-Adjusted Discount Rates — CAPM</h2></div>
+  <div class="card">
+    <p>When a project's risk differs from the firm's average, the firm's standard discount rate (WACC) is inappropriate. The <strong>Capital Asset Pricing Model (CAPM)</strong> provides a theoretically rigorous risk-adjusted rate of return.</p>
+    <div class="formula">
+      <div class="f-label">CAPM — Required Return on Equity (Ke)</div>
+      <div class="f-eq">Ke = Rf + β × (Rm − Rf)
+
+Rf = risk-free rate (e.g. UK government bond yield)
+β  = beta — systematic risk of the investment relative to the market
+Rm = expected return on the market portfolio
+(Rm − Rf) = market risk premium (extra return for bearing market risk)</div>
+    </div>
+    <table>
+      <tr><th>Beta (β) value</th><th>Interpretation</th><th>Required return</th></tr>
+      <tr><td>β = 0</td><td>No market risk (risk-free)</td><td>= Rf</td></tr>
+      <tr><td>β = 0.5</td><td>Half as risky as the market</td><td>Rf + 0.5(Rm−Rf)</td></tr>
+      <tr><td>β = 1</td><td>Same risk as the market</td><td>= Rm</td></tr>
+      <tr><td>β = 2</td><td>Twice as risky as the market</td><td>Rf + 2(Rm−Rf)</td></tr>
+    </table>
+    <div class="memory"><div class="m-label">Short version</div><p>CAPM: Required return = risk-free rate + beta × market risk premium. Higher beta = higher required return = higher discount rate = lower NPV.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">5</div><h2>Weighted Average Cost of Capital (WACC)</h2></div>
+  <div class="card">
+    <p>Most firms use a mix of debt and equity to finance operations. WACC is the overall cost of capital, weighted by the proportion of each source.</p>
+    <div class="formula">
+      <div class="f-label">WACC</div>
+      <div class="f-eq">WACC = (Ke × E/(D+E)) + (Kd × D/(D+E))
+
+Ke = cost of equity (use CAPM)
+Kd = after-tax cost of debt
+E  = market value of equity
+D  = market value of debt
+
+Example: Kd = 6%, Ke = 14%, 50:50 structure
+WACC = (14% × 0.5) + (6% × 0.5) = 10%</div>
+    </div>
+    <div class="callout-warn"><div class="cw-label">Key limitation</div><p>WACC reflects the firm's average risk across all projects. If a specific project has different risk from the firm average, WACC is not the right discount rate — use a project-specific CAPM rate instead.</p></div>
+    <div class="memory"><div class="m-label">Short version</div><p>WACC = blend of debt and equity costs. Good for average-risk projects. Use CAPM-adjusted rate for projects with different risk profiles.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">6</div><h2>Sensitivity Analysis</h2></div>
+  <div class="card">
+    <p>Tests how sensitive the NPV is to changes in one variable at a time. Answers: "by how much can X change before NPV becomes negative?"</p>
+    <div class="formula">
+      <div class="f-label">Sensitivity of a Variable</div>
+      <div class="f-eq">Sensitivity % = NPV ÷ PV of that variable's cash flows × 100%
+Lower % = more sensitive = more critical variable to manage</div>
+    </div>
+    <p style="margin-top:0.75rem">Example results from sensitivity analysis:</p>
+    <table>
+      <tr><th>Variable</th><th>Tolerance before NPV = 0</th><th>Risk level</th></tr>
+      <tr><td>Selling price</td><td class="adv">−4.1%</td><td><span class="badge b-red">Very sensitive</span></td></tr>
+      <tr><td>Variable costs</td><td>+6.2%</td><td><span class="badge b-amber">Sensitive</span></td></tr>
+      <tr><td>Sales volume</td><td>−12.4%</td><td><span class="badge b-amber">Moderate</span></td></tr>
+      <tr><td>Initial outlay</td><td>+14.15%</td><td><span class="badge b-green">Less sensitive</span></td></tr>
+      <tr><td>Cost of capital</td><td>+53%</td><td><span class="badge b-green">Robust</span></td></tr>
+    </table>
+    <div class="memory"><div class="m-label">Short version</div><p>Low sensitivity % = that variable is critical — a small change destroys value. Focus management attention and risk mitigation on low-sensitivity variables (price is usually the most sensitive).</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">7</div><h2>Capital Investment in Practice</h2></div>
+  <div class="card">
+    <div class="steps">
+      <div class="step"><div class="step-n">1</div><div class="step-body"><strong>Search for investment opportunities</strong> — creative search is the foundation; appraisal techniques are worthless without opportunities to appraise</div></div>
+      <div class="step"><div class="step-n">2</div><div class="step-body"><strong>Initial screening</strong> — does the project fit strategic and risk criteria before detailed analysis?</div></div>
+      <div class="step"><div class="step-n">3</div><div class="step-body"><strong>Project authorisation</strong> — top management approval (or delegated for smaller projects below a ceiling)</div></div>
+      <div class="step"><div class="step-n">4</div><div class="step-body"><strong>Control during installation</strong> — track spending, stage of completion, revised costs and dates vs original estimates</div></div>
+      <div class="step"><div class="step-n">5</div><div class="step-body"><strong>Post-completion audit</strong> — compare actual results vs investment proposal. Difficult (hard to isolate individual project cash flows). Avoid recriminatory post-mortems.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== WEEKS 8–9 ==================== -->
+<div id="w89" class="page">
+  <div class="section-title">Weeks 8–9 — Strategic Performance Management</div>
+  <div class="section-sub">Drury chapters 21 &amp; 22 — Performance frameworks, Balanced Scorecard, strategic positioning</div>
+
+  <div class="topic-header"><div class="topic-num">1</div><h2>Otley's Performance Management Framework (1999)</h2></div>
+  <div class="card">
+    <p>Five questions every organisation must answer to have an effective performance management system:</p>
+    <div class="steps">
+      <div class="step"><div class="step-n">1</div><div class="step-body">What are the <strong>key objectives</strong> central to the organisation's success, and how is achievement evaluated?</div></div>
+      <div class="step"><div class="step-n">2</div><div class="step-body">What <strong>strategies and plans</strong> has the organisation adopted, and what processes are required to implement them?</div></div>
+      <div class="step"><div class="step-n">3</div><div class="step-body">What <strong>level of performance</strong> is needed in each area, and how are appropriate targets set?</div></div>
+      <div class="step"><div class="step-n">4</div><div class="step-body">What <strong>rewards</strong> will employees gain by achieving performance targets?</div></div>
+      <div class="step"><div class="step-n">5</div><div class="step-body">What <strong>information flows</strong> allow the organisation to learn from experience and adapt?</div></div>
+    </div>
+    <div class="memory"><div class="m-label">Short version</div><p>Objectives → Strategies → Targets → Rewards → Learning. A complete management control loop.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">2</div><h2>Strategy &amp; Strategic Positioning</h2></div>
+  <div class="card">
+    <p>Porter's definition: <em>"creating a unique, sustainable, and valuable position by choosing a different set of activities than competitors to deliver superior value."</em></p>
+    <h3 style="margin-top:1rem">Three generic strategies (Porter)</h3>
+    <div class="grid3">
+      <div class="mini"><strong>Cost leadership</strong><span>Produce at lower cost than all competitors. Compete on price. High volume, tight cost control. Suited to price-sensitive markets.</span></div>
+      <div class="mini"><strong>Differentiation</strong><span>Offer something unique — quality, features, brand, service. Allows premium pricing. Suited to quality-conscious markets.</span></div>
+      <div class="mini"><strong>Focusing (niche)</strong><span>Target a specific market segment. Apply either cost leadership OR differentiation within that niche.</span></div>
+    </div>
+    <h3 style="margin-top:1rem">Two strategic positioning types</h3>
+    <div class="grid2">
+      <div class="mini"><strong>Defender</strong><span>Protects existing market share in a stable environment. Efficiency-focused. Limited, stable product range. Low risk appetite.</span></div>
+      <div class="mini"><strong>Prospector</strong><span>Seeks new markets and opportunities. Dynamic environment. Effectiveness-focused. Broad, frequently changing product range. Higher risk appetite.</span></div>
+    </div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">3</div><h2>Performance Management Frameworks</h2></div>
+  <div class="card">
+    <p>Several frameworks exist — BSC is the most widely used in practice.</p>
+    <div class="grid2">
+      <div class="mini"><strong>Results/Determinants framework</strong><span>Results (competitiveness, financial performance) are driven by determinants (quality, flexibility, resource utilisation, innovation). Measures both.</span></div>
+      <div class="mini"><strong>Performance pyramid</strong><span>Hierarchical cascade: corporate vision → business unit objectives → operational targets → department/work centre measures.</span></div>
+      <div class="mini"><strong>Balanced Scorecard (BSC)</strong><span>4 perspectives. Links financial and non-financial measures to strategy via cause-and-effect. Most widely used.</span></div>
+      <div class="mini"><strong>Performance prism</strong><span>5 facets: stakeholder satisfaction, strategies, processes, capabilities, and stakeholder contribution. Broadest framework.</span></div>
+    </div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">4</div><h2>The Balanced Scorecard (BSC)</h2></div>
+  <div class="card">
+    <h3>Why it emerged</h3>
+    <ul>
+      <li>Traditional management accounting focused almost entirely on financial measures</li>
+      <li>Move to non-financial measures created a <strong>proliferation of measures</strong> with no coherent link to strategy</li>
+      <li>BSC integrates financial and non-financial measures and links them to the <strong>organisation's strategy</strong></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>The four perspectives</h3>
+    <table>
+      <tr><th>Perspective</th><th>Key question</th><th>Typical measures</th></tr>
+      <tr><td><strong>Financial</strong></td><td>How do we look to shareholders?</td><td>ROI, EVA, revenue growth, profit margins, cost reduction</td></tr>
+      <tr><td><strong>Customer</strong></td><td>How do customers see us?</td><td>Customer satisfaction, retention rate, market share, on-time delivery</td></tr>
+      <tr><td><strong>Internal business process</strong></td><td>What must we excel at?</td><td>Cycle time, defect rate, capacity utilisation, new product introduction time</td></tr>
+      <tr><td><strong>Learning &amp; growth</strong></td><td>Can we continue to improve and create value?</td><td>Employee training hours, staff retention, system capabilities, innovation rate</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Lagging vs leading measures — the cause-and-effect chain</h3>
+    <p>A critical assumption of BSC is that <strong>every measure is part of a cause-and-effect chain</strong> from strategy through to financial outcomes.</p>
+    <div class="grid2">
+      <div class="mini"><strong>Lagging measures (outcomes)</strong><span>Results of past actions. Tell you what has already happened. E.g. quarterly profit, customer satisfaction score. Hard to act on in time.</span></div>
+      <div class="mini"><strong>Leading measures (drivers)</strong><span>Drivers of future outcomes. Cause lagging measures. E.g. employee training hours, product defect rates, new customer calls. Actionable in advance.</span></div>
+    </div>
+    <p style="margin-top:0.75rem">The cause-and-effect logic flows: <strong>Learning &amp; growth</strong> → improves <strong>internal processes</strong> → improves <strong>customer outcomes</strong> → improves <strong>financial results</strong>.</p>
+    <div class="memory"><div class="m-label">Short version</div><p>Leading measures DRIVE lagging measures. The BSC links strategy to results by choosing the right measures at each level of the cause-and-effect chain.</p></div>
+  </div>
+
+  <div class="card">
+    <h3>Benefits and criticisms of BSC</h3>
+    <div class="grid2">
+      <div>
+        <p style="font-size:13px;font-weight:600;color:var(--green);margin-bottom:6px;">Benefits</p>
+        <ul>
+          <li>Improves <strong>communication</strong> within the organisation and promotes active strategy formulation</li>
+          <li>Links financial and non-financial measures — identifies non-financial leading indicators of future financial performance</li>
+          <li>Limits the <strong>number of measures</strong> — focuses on the most critical ones</li>
+          <li>Clarifies, communicates, and helps manage strategy</li>
+        </ul>
+      </div>
+      <div>
+        <p style="font-size:13px;font-weight:600;color:var(--red);margin-bottom:6px;">Criticisms</p>
+        <ul>
+          <li>Cause-and-effect relationships are <strong>too ambiguous</strong> — lack theoretical underpinning or empirical support</li>
+          <li><strong>No time dimension</strong> — doesn't show how long causal links take to materialise</li>
+          <li><strong>Omits important perspectives</strong> — e.g. environmental/social impact, employee perspective as a separate lens</li>
+          <li>Can become a bureaucratic exercise if not properly linked to strategy</li>
+        </ul>
+      </div>
+    </div>
+    <div class="exam-tip"><div class="et-label">Exam tip</div><p>If asked to "evaluate the BSC" — give specific benefits (strategy communication, integrates measures, limits proliferation) AND specific criticisms (ambiguous causality, no time dimension, omitted perspectives). Always explain briefly, not just list.</p></div>
+  </div>
+  <div class="divider"></div>
+
+  <div class="section-title" style="font-size:18px;margin-top:0.5rem">Week 9 — Strategic Cost Management</div>
+  <div class="section-sub">Target costing, kaizen costing, life cycle cost management, quality costs, activity-based management</div>
+
+  <div class="topic-header"><div class="topic-num">5</div><h2>The Value Chain</h2></div>
+  <div class="card">
+    <p>The value chain is the <strong>linked set of value-creating activities</strong> from basic raw materials through to delivery to the final customer. It spans across multiple organisations (suppliers → organisation → customers).</p>
+    <ul>
+      <li><strong>Value chain analysis</strong> — used to analyse, coordinate and optimise the linkages between activities in the chain</li>
+      <li>By examining linkages, a buyer may be able to change its own activities to <strong>reduce a supplier's costs</strong>, which benefits both parties</li>
+      <li>Internal value chain: Research &amp; development → Design → Production → Marketing → Distribution → Customer service</li>
+      <li>Strategic cost management requires understanding where in the value chain costs are created and value is added</li>
+    </ul>
+    <div class="memory"><div class="m-label">Short version</div><p>Value chain = all activities from raw materials to customer delivery. Analyse linkages to find cost reduction and value creation opportunities at every stage, not just in your own factory.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">6</div><h2>Strategic Cost Management — Overview</h2></div>
+  <div class="card">
+    <p>Businesses exist to create value. Strategic cost management is about making decisions that <strong>reduce costs while improving customer satisfaction</strong> — simply cutting costs is not enough if it destroys the value customers receive.</p>
+    <p>Key approaches covered in Week 9: Life Cycle Costing · Target Costing · Kaizen Costing · Quality Cost Management · Activity-Based Management.</p>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">7</div><h2>Life Cycle Cost Management (LCC)</h2></div>
+  <div class="card">
+    <p>Traditional MA focuses mainly on the <strong>manufacturing stage</strong>. LCC considers costs over the <strong>entire product life cycle</strong>: planning &amp; design → manufacturing &amp; sales → post-sales service &amp; abandonment.</p>
+    <ul>
+      <li>A <strong>large proportion of costs are committed during planning and design</strong> — before production even starts</li>
+      <li>Cost management is most effective at the <strong>design stage</strong> — once production begins, most costs are locked in</li>
+      <li>LCC asks: will profits earned during manufacturing cover <em>all</em> costs including pre- and post-manufacturing?</li>
+    </ul>
+    <div class="callout-warn"><div class="cw-label">Key insight (often tested)</div><p>The majority of a product's lifetime costs are "committed" (locked in) during design — even though they are only "incurred" later during production. This is why cost reduction efforts must focus on the design phase, not just the factory floor.</p></div>
+    <div class="memory"><div class="m-label">Short version</div><p>LCC = look at ALL phases, not just manufacturing. Costs are committed early (design) but incurred later (production). Manage costs at design stage for maximum impact.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">8</div><h2>Target Costing</h2></div>
+  <div class="card">
+    <p>Focuses on managing costs during the <strong>planning and design phase</strong>. Works backwards from the market price.</p>
+    <div class="formula">
+      <div class="f-label">Target Cost Logic</div>
+      <div class="f-eq">Target Price (what customers will pay)
+− Target Profit Margin
+= TARGET COST (maximum allowable cost)
+
+If estimated actual cost &gt; target cost → investigate ways to reduce cost to target</div>
+    </div>
+    <p style="margin-top:0.75rem">If actual cost exceeds target cost, use an iterative process involving:</p>
+    <ul>
+      <li><strong>Reverse engineering / tear-down analysis</strong> — examine competitors' products to find cheaper designs</li>
+      <li><strong>Value analysis</strong> — remove features that don't add customer value</li>
+      <li><strong>Functional analysis</strong> — find cheaper ways to deliver the same function</li>
+    </ul>
+    <p>Target costing requires an accurate costing system using <strong>cause-and-effect cost drivers</strong> (i.e. ABC).</p>
+    <div class="memory"><div class="m-label">Short version</div><p>Target cost = price − profit. If you can't make it at the target cost, redesign until you can. Market-driven, design-phase focus.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">9</div><h2>Kaizen Costing</h2></div>
+  <div class="card">
+    <div class="grid2">
+      <div class="mini"><strong>Target costing</strong><span>Applied during the <em>planning &amp; design phase</em>. Focus on the product. Set target cost before production begins.</span></div>
+      <div class="mini"><strong>Kaizen costing</strong><span>Applied during the <em>manufacturing stage</em>. Focus on production processes. Aims to continuously reduce costs of processes by a pre-specified amount.</span></div>
+    </div>
+    <ul style="margin-top:0.75rem">
+      <li>Kaizen = Japanese for "continuous improvement"</li>
+      <li>Relies on <strong>employee empowerment</strong> — workers suggest and implement improvements</li>
+      <li>Sets cost reduction <strong>targets for processes</strong> each period (e.g. reduce cost by 2% this month)</li>
+      <li>Complementary to target costing — target costing gets you to a cost level; kaizen keeps reducing it</li>
+    </ul>
+    <div class="memory"><div class="m-label">Short version</div><p>Kaizen = continuous improvement in manufacturing. Target = design phase. Kaizen = production phase. Both aim to reduce costs but at different stages.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">10</div><h2>Quality Cost Management</h2></div>
+  <div class="card">
+    <p>Quality is a key competitive variable. MA now provides information on the <strong>cost of quality</strong> through periodic quality cost reports. Four categories:</p>
+    <table>
+      <tr><th>Category</th><th>Description</th><th>Examples</th></tr>
+      <tr><td><strong>Prevention costs</strong></td><td>Costs to prevent defects occurring</td><td>Training, quality planning, process controls, supplier assessment</td></tr>
+      <tr><td><strong>Appraisal costs</strong></td><td>Costs to detect defects before delivery</td><td>Inspection, testing, quality audits</td></tr>
+      <tr><td><strong>Internal failure costs</strong></td><td>Costs of defects found before delivery to customer</td><td>Scrap, rework, re-inspection costs</td></tr>
+      <tr><td><strong>External failure costs</strong></td><td>Costs of defects found after delivery</td><td>Warranty claims, returns, lost customers, legal costs</td></tr>
+    </table>
+    <p style="margin-top:0.75rem">Goal: <strong>zero defects</strong> through continuous improvement. Also uses non-financial measures (defect rates, on-time delivery %) and <strong>statistical control charts</strong> to distinguish random from non-random variation.</p>
+    <div class="memory"><div class="m-label">Short version</div><p>Prevention + Appraisal = cost of conformance (investing in quality). Internal failure + External failure = cost of non-conformance (paying for poor quality). Investing more in prevention reduces failure costs.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">11</div><h2>Activity-Based Management (ABM)</h2></div>
+  <div class="card">
+    <p>ABM uses ABC (Activity-Based Costing) data to <strong>manage activities and drive down costs long-term</strong>.</p>
+    <div class="steps">
+      <div class="step"><div class="step-n">1</div><div class="step-body">Identify major activities in the organisation</div></div>
+      <div class="step"><div class="step-n">2</div><div class="step-body">Assign costs to cost pools for each activity</div></div>
+      <div class="step"><div class="step-n">3</div><div class="step-body">Determine the cost driver for each activity</div></div>
+    </div>
+    <p style="margin-top:0.5rem">ABM omits the fourth stage of ABC (tracing activity costs to products). Instead it focuses on <strong>managing the activities themselves</strong>.</p>
+    <div class="grid2">
+      <div class="mini"><strong>Traditional cost control</strong><span>Analyses costs by type of expense (salaries, materials) for each responsibility centre.</span></div>
+      <div class="mini"><strong>ABM approach</strong><span>Analyses costs by activities — knowing what activities cost is the trigger for action to eliminate waste and become more competitive.</span></div>
+    </div>
+    <div class="memory"><div class="m-label">Short version</div><p>ABM = manage activities (not just costs). Knowing an activity's true cost drives decisions to eliminate, reduce, or redesign it. Costs are managed in the long term by managing the activities that cause them.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">12</div><h2>Benchmarking</h2></div>
+  <div class="card">
+    <p>The objective is to <strong>improve key activities and processes</strong> by comparing them against world-class best practices from other organisations.</p>
+    <ul>
+      <li>Compares your performance on key activities against the best-performing organisations in any industry</li>
+      <li>Widely used in public sector organisations — league tables are a common example</li>
+      <li>Drives improvement by exposing performance gaps between you and best practice</li>
+      <li><strong>Dysfunctional consequences</strong>: can result in gaming of benchmarks, focus on measurable metrics at the expense of unmeasured quality, or resistance from staff who feel unfairly compared</li>
+    </ul>
+    <div class="memory"><div class="m-label">Short version</div><p>Benchmarking = compare your processes to world-class best practice and close the gap. Useful but can be gamed. Often used in public sector (hospital league tables, school rankings).</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">13</div><h2>Business Process Reengineering (BPR)</h2></div>
+  <div class="card">
+    <p>A business process = a collection of activities linked together in a coordinated manner to achieve a specific objective.</p>
+    <p>BPR involves <strong>examining business processes and making substantial changes</strong> to how the organisation operates by focusing on:</p>
+    <ul>
+      <li><strong>Cost reduction</strong></li>
+      <li><strong>Simplification</strong> of activities and workflows</li>
+      <li><strong>Improved quality</strong> and enhanced customer satisfaction</li>
+    </ul>
+    <p>BPR is not about incremental improvement — it is about <strong>radical redesign</strong> of entire processes from scratch. Just-in-Time is one example of BPR applied to manufacturing.</p>
+    <div class="memory"><div class="m-label">Short version</div><p>BPR = radically redesign business processes (not just tweak them). Focus on cutting cost, simplifying, and improving quality. JIT is an example of BPR in action.</p></div>
+  </div>
+
+  <div class="topic-header"><div class="topic-num">14</div><h2>Just-in-Time (JIT) Systems</h2></div>
+  <div class="card">
+    <p>JIT is a key illustration of Business Process Reengineering applied to manufacturing. Its <strong>aim is to reduce waste</strong> by producing the required items at the required quality at the required time — no earlier, no later.</p>
+    <ul>
+      <li><strong>Pull system</strong> — demand from customers pulls products through the manufacturing process (vs traditional push systems that produce to forecast)</li>
+      <li><strong>Zero inventory</strong> — inventory only purchased when actually needed; holding inventory = waste</li>
+    </ul>
+    <h3 style="margin-top:0.75rem">Major features of JIT</h3>
+    <ul>
+      <li>Rearrangement of production into <strong>production cells</strong> — different types of equipment grouped together to complete a family of products</li>
+      <li><strong>Reduced setup times</strong> — enables smaller, more frequent production runs</li>
+      <li>Increased emphasis on <strong>Total Quality Management (TQM)</strong> — defects must be caught immediately</li>
+      <li>Production cell workers trained to <strong>multitask</strong></li>
+      <li>Adoption of <strong>JIT purchasing</strong> — suppliers deliver small quantities frequently, just in time for production</li>
+      <li>Modification of management accounting performance measures — traditional measures that encourage large production runs conflict with JIT philosophy</li>
+    </ul>
+    <div class="memory"><div class="m-label">Short version</div><p>JIT = produce only what's needed, when it's needed, in the right quantity. Pull not push. Zero inventory waste. Production cells + TQM + multitasking workers. Requires MA system redesign to support it.</p></div>
+  </div>
+
+</div><!-- /w89 page -->
+
+</div><!-- /main -->
+<script>
+function showTab(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function toggleColl(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('open');
+}
+</script>
+</body>
+</html>
